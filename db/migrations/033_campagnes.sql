@@ -16,8 +16,8 @@ CREATE TABLE campaigns (
   ribbon_fr text NOT NULL DEFAULT '' CHECK (char_length(ribbon_fr) <= 30),
   ribbon_nl text NOT NULL DEFAULT '' CHECK (char_length(ribbon_nl) <= 30),
   ribbon_en text NOT NULL DEFAULT '' CHECK (char_length(ribbon_en) <= 30),
-  -- Null : campagne d'affichage seulement, sans soin offert
-  gift_service_id bigint REFERENCES services,
+  -- Null : campagne d'affichage seulement, sans soin offert. Soin retiré de la carte : la campagne reste, sans soin offert
+  gift_service_id bigint REFERENCES services ON DELETE SET NULL,
   gift_until date,
   active boolean NOT NULL DEFAULT true,
   created_at timestamptz NOT NULL DEFAULT now(),
