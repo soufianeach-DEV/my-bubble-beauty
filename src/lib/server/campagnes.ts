@@ -1,6 +1,7 @@
 // Campagnes de promotion (table campaigns) : bandeau et ruban du site public entre deux dates, et soin offert.
 // Un rendez-vous confirmé sur le soin de la campagne, pendant la campagne, crée un bon cadeau pour le même soin (même code que les
-// bons de l'admin, même champ à la réservation) et l'envoie à la cliente. Le bon est annulé si ce rendez-vous est annulé avant d'avoir lieu.
+// bons de l'admin, même champ à la réservation) et l'envoie à la cliente. Le bon ne se réserve qu'une fois ce rendez-vous passé et honoré
+// (checkGift), et il est annulé si ce rendez-vous est annulé.
 // Ni « gratuit » ni pourcentage dans les textes : un soin offert n'est pas une annonce de réduction (CDE art. VI.18).
 import { z } from 'astro/zod';
 import { sql } from './db.ts';
@@ -43,9 +44,9 @@ export async function publicCampaign(preview = false): Promise<PublicCampaign | 
 }
 
 const MESSAGE: Record<Lang, (day: string) => string> = {
-  fr: (d) => `Offert avec votre rendez-vous du ${d}. Pour vous, ou pour une personne qui vous est chère.`,
-  nl: (d) => `Aangeboden bij uw afspraak van ${d}. Voor u, of voor iemand die u lief is.`,
-  en: (d) => `Offered with your appointment of ${d}. For you, or for someone dear to you.`,
+  fr: (d) => `Offert avec votre rendez-vous du ${d}, à réserver après celui-ci. Pour vous, ou pour une personne qui vous est chère.`,
+  nl: (d) => `Aangeboden bij uw afspraak van ${d}, te boeken na die afspraak. Voor u, of voor iemand die u lief is.`,
+  en: (d) => `Offered with your appointment of ${d}, to be booked after it. For you, or for someone dear to you.`,
 };
 const LOCALE: Record<Lang, string> = { fr: 'fr-BE', nl: 'nl-BE', en: 'en-GB' };
 export const giftMessage = (lang: Lang, startsAt: Date) =>

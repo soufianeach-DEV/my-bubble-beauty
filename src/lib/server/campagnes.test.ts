@@ -40,9 +40,9 @@ test('formulaire : dates cohérentes, bon après la fin, champs vides acceptés'
 
 test('message du bon offert, date à Bruxelles dans la langue de la cliente', () => {
   const d = new Date('2026-12-03T13:30:00Z');
-  assert.equal(giftMessage('fr', d), 'Offert avec votre rendez-vous du 3 décembre 2026. Pour vous, ou pour une personne qui vous est chère.');
-  assert.match(giftMessage('nl', d), /^Aangeboden bij uw afspraak van 3 december 2026\./);
-  assert.match(giftMessage('en', d), /^Offered with your appointment of 3 December 2026\./);
+  assert.equal(giftMessage('fr', d), 'Offert avec votre rendez-vous du 3 décembre 2026, à réserver après celui-ci. Pour vous, ou pour une personne qui vous est chère.');
+  assert.match(giftMessage('nl', d), /^Aangeboden bij uw afspraak van 3 december 2026,/);
+  assert.match(giftMessage('en', d), /^Offered with your appointment of 3 December 2026,/);
 });
 
 // Sur une base jetable (TEST_DATABASE_URL=… npm test) : bon offert à la confirmation, une seule fois, annulé avec le rendez-vous
@@ -52,6 +52,7 @@ test('bon offert par une campagne, sur une vraie base', { skip: !url && 'TEST_DA
   const { sql } = await import('./db.ts');
   const { migrate } = await import('../../../db/migrate.mjs');
   const { offerGift, cancelOfferedGift } = await import('./campagnes.ts');
+  const { checkGift } = await import('./cadeaux.ts');
   const tag = `c${Date.now()}`;
   await migrate(sql);
   const [u] = await sql`INSERT INTO users (email, password_hash, name, email_verified_at, locale) VALUES (${`${tag}@test.local`}, 'x', 'Cliente Test', now(), 'fr') RETURNING id`;
@@ -77,6 +78,13 @@ test('bon offert par une campagne, sur une vraie base', { skip: !url && 'TEST_DA
   assert.match(g.code, /^CADEAU-[A-Z0-9]{4}-[A-Z0-9]{4}$/);
   assert.deepEqual([g.recipient, g.recipient_email, Number(g.user_id), Number(g.service_id), Number(g.offered_by_booking_id), g.cancelled_at], ['Cliente Test', `${tag}@test.local`, Number(u.id), Number(s.id), b, null]);
   assert.match(g.message, /^Offert avec votre rendez-vous du /);
+  // Tant que le rendez-vous d'origine n'a pas eu lieu, le bon ne se réserve pas ; une fois passé et honoré, il se réserve
+  assert.deepEqual(await checkGift(sql, g.code, Number(s.id)), { problem: 'not_started' });
+  await sql`UPDATE bookings SET starts_at = now() - interval '3 hours', ends_at = now() - interval '1 hour' WHERE id = ${b}`;
+  assert.deepEqual(await checkGift(sql, g.code, Number(s.id)), { id: giftId });
+  await sql`UPDATE bookings SET no_show = true WHERE id = ${b}`;
+  assert.deepEqual(await checkGift(sql, g.code, Number(s.id)), { problem: 'not_started' });
+  await sql`UPDATE bookings SET no_show = false WHERE id = ${b}`;
   // Un autre soin pendant la campagne : rien
   assert.equal(await offerGift(await book(other.id, 6)), null);
   // Rendez-vous annulé : le bon tombe

@@ -40,12 +40,18 @@ export async function checkGift(tx: Sql, code: string, serviceId: number, lock =
   // Verrou d'abord, état ensuite dans une nouvelle requête : elle voit les réservations validées pendant l'attente du verrou
   // (une sous-requête de la requête qui verrouille garderait l'instantané d'avant). L'index unique bookings_gift_idx fait le reste.
   if (lock) await tx`SELECT id FROM gift_cards WHERE code = ${code} FOR UPDATE`;
-  const [g] = await tx<{ id: number; service_id: number; state: GiftState }[]>`
-    SELECT g.id, g.service_id, ${state(tx)} AS state FROM gift_cards g WHERE g.code = ${code}`;
+  const [g] = await tx<{ id: number; service_id: number; state: GiftState; pending: boolean }[]>`
+    SELECT g.id, g.service_id, ${state(tx)} AS state,
+      -- Bon offert par une campagne : réservable seulement une fois le rendez-vous qui l'a fait gagner passé et honoré
+      -- (sinon la cliente réserverait le soin offert, puis annulerait le soin payé)
+      g.offered_by_booking_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM bookings o WHERE o.id = g.offered_by_booking_id
+        AND o.status = 'confirmed' AND o.ends_at < now() AND NOT o.no_show) AS pending
+    FROM gift_cards g WHERE g.code = ${code}`;
   if (!g || g.state === 'annule') return { problem: 'unknown' };
   if (g.state === 'expire') return { problem: 'expired' };
   if (g.state !== 'valide') return { problem: 'used' };
   if (g.service_id !== serviceId) return { problem: 'service' };
+  if (g.pending) return { problem: 'not_started' };
   return { id: g.id };
 }
 
