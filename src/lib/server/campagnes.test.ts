@@ -62,15 +62,14 @@ test('bon offert par une campagne, sur une vraie base', { skip: !url && 'TEST_DA
     VALUES (${`autre-${tag}`}, 'visage', 'Autre, Test', 'Autre, Test', 'Autre, Test', 30, 5000, true) RETURNING id`;
   await sql`INSERT INTO campaigns (slug, starts_on, ends_on, title_fr, title_nl, title_en, gift_service_id, gift_until)
     VALUES (${`test-${tag}`}, current_date, current_date + 7, 'Test', 'Test', 'Test', ${s.id}, (current_date + 100)::date)`;
-  // Deux rendez-vous à des moments différents : une seule praticienne, jamais de chevauchement
+  // Deux rendez-vous à des jours différents (une seule praticienne, jamais de chevauchement), loin des dates des autres tests ; tout est effacé à la fin
   const book = async (service: number, days: number) => {
-    // Loin dans le futur et au hasard : les restes des essais précédents sur la même base ne chevauchent pas
-    const at = new Date(Date.now() + (30 + Math.floor(Math.random() * 300)) * 86_400_000 + days * 3_600_000);
+    const at = new Date(Date.UTC(2031, 5, days, 9, 0));
     return (await sql`INSERT INTO bookings (user_id, service_id, starts_at, ends_at, status, price_cents)
       VALUES (${u.id}, ${service}, ${at}, ${new Date(at.getTime() + 5_400_000)}, 'confirmed', 17500) RETURNING id`)[0].id as number;
   };
   try {
-  const b = await book(s.id, 5);
+  const b = await book(s.id, 1);
   const giftId = await offerGift(b);
   assert.ok(giftId, 'un bon est créé');
   assert.equal(await offerGift(b), null, 'jamais deux bons pour le même rendez-vous');
@@ -86,7 +85,7 @@ test('bon offert par une campagne, sur une vraie base', { skip: !url && 'TEST_DA
   assert.deepEqual(await checkGift(sql, g.code, Number(s.id)), { problem: 'not_started' });
   await sql`UPDATE bookings SET no_show = false WHERE id = ${b}`;
   // Un autre soin pendant la campagne : rien
-  assert.equal(await offerGift(await book(other.id, 6)), null);
+  assert.equal(await offerGift(await book(other.id, 2)), null);
   // Rendez-vous annulé : le bon tombe
   await cancelOfferedGift(b);
   const [after] = await sql`SELECT cancelled_at FROM gift_cards WHERE id = ${giftId}`;
@@ -94,6 +93,11 @@ test('bon offert par une campagne, sur une vraie base', { skip: !url && 'TEST_DA
   const [j] = await sql`SELECT count(*)::int AS n FROM audit_log WHERE action IN ('gift_offered', 'gift_offered_cancelled') AND booking_id = ${b}`;
   assert.equal(j.n, 2);
   } finally {
+    await sql`DELETE FROM gift_cards WHERE user_id = ${u.id}`;
+    await sql`DELETE FROM bookings WHERE user_id = ${u.id}`;
+    await sql`DELETE FROM campaigns WHERE slug = ${`test-${tag}`}`;
+    await sql`DELETE FROM services WHERE id IN (${s.id}, ${other.id})`;
+    await sql`DELETE FROM users WHERE id = ${u.id}`;
     await sql.end();
   }
 });
