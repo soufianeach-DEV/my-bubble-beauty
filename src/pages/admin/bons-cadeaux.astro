@@ -129,7 +129,8 @@ const TONE: Record<GiftState, string> = { valide: 'ok', reserve: 'wait', utilise
   .kpis div{display:flex;flex-direction:column-reverse;padding:.9rem 1rem;border:1px solid var(--line-soft);border-radius:14px;background:var(--bg)}
   .kpis dd{margin:0;font:400 1.9rem/1.1 var(--f-title)}
   .kpis dt{color:var(--text-soft);font-size:.9375rem}
-  .filters{display:flex;flex-wrap:wrap;gap:.75rem 1rem;align-items:center;justify-content:space-between;margin:0 0 1rem}
+  /* overflow et accroche annulés : la règle mobile de global.css pour les filtres des tarifs du site vise la même classe et coupait les puces */
+  .filters{display:flex;flex-wrap:wrap;gap:.75rem 1rem;align-items:center;justify-content:space-between;margin:0 0 1rem;padding:0;overflow:visible;scroll-snap-type:none;scroll-padding-inline:0;-webkit-mask-image:none;mask-image:none}
   .chips{display:flex;flex-wrap:wrap;gap:.5rem}
   .chips a{display:inline-flex;align-items:center;min-height:44px;padding:0 1rem;border:1px solid var(--line-soft);border-radius:999px;color:var(--text);text-decoration:none;font-size:.9375rem}
   .chips a[aria-current="page"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
