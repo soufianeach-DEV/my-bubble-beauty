@@ -10,6 +10,7 @@ import { bookingAdminMail, bookingCancelledMail, bookingConfirmedMail, bookingMo
 import { amounts, isDay, promoProblem, type Promo, type PromoProblem } from './pricing.ts';
 import { blocked, hit, promoDone, promoTry } from './rate.ts';
 import { checkGift, GIFT_CODE } from './cadeaux.ts';
+import { cancelOfferedGift, offerGift } from './campagnes.ts';
 import { packageFor } from './forfaits.ts';
 import { isFree } from './slots.ts';
 import { createCheckoutSession, expireSession, refund, retrieveSession, type CheckoutSession } from './stripe.ts';
@@ -49,6 +50,8 @@ function notify(bookingId: number, kind: 'confirmed' | 'cancelled' | 'moved', re
       sendMail(b.email, kind === 'confirmed' ? bookingConfirmedMail(b.locale, b) : kind === 'moved' ? bookingMovedMail(b.locale, b) : bookingCancelledMail(b.locale, b, refundCents));
       if (kind === 'confirmed') sendMail(CONTACT.email, bookingAdminMail({ ...b, service: b.service_fr }));
     })
+    // Campagne en cours qui offre ce soin : un bon part à la cliente, après le mail de confirmation
+    .then(() => (kind === 'confirmed' ? offerGift(bookingId) : null))
     .catch((e) => log('mail_failed', { kind, booking_id: bookingId, error: String(e) }));
 }
 
@@ -288,6 +291,7 @@ export async function cancelByClient(userId: number, bookingId: number): Promise
   }
   journal('booking_cancelled', { actor: userId, client: userId, booking: b.id, details: { by: 'client' } });
   await releaseReward(b.id);
+  await cancelOfferedGift(b.id);
   const paid = b.stripe_payment_intent && b.deposit_cents > 0;
   const refunded = paid ? await refundBooking(b.id, b.stripe_payment_intent, b.deposit_cents) : false;
   notify(b.id, 'cancelled', paid ? b.deposit_cents : 0);
@@ -305,6 +309,7 @@ export async function cancelByAdmin(bookingId: number, refundDeposit: boolean): 
     RETURNING k.id, old.status AS was, k.user_id, k.deposit_cents, k.refunded_cents, k.stripe_session_id, k.stripe_payment_intent`;
   if (!b) return { ok: false };
   await releaseReward(b.id);
+  await cancelOfferedGift(b.id);
   if (b.was === 'pending_payment' && b.stripe_session_id) expireAtStripe([b.stripe_session_id]);
   const due = b.stripe_payment_intent ? b.deposit_cents - b.refunded_cents : 0;
   const refunded = refundDeposit && due > 0 ? await refundBooking(b.id, b.stripe_payment_intent, due) : false;

@@ -1,28 +1,24 @@
 ---
-// Bandeau de l'offre Hydra Signature, du 30/11 au 11/12/2026. Les pages sont pré-rendues : les dates se vérifient dans le navigateur,
-// le bandeau reste caché sans JavaScript. ?promo dans l'URL force l'affichage (captures, relecture).
-// Un soin réservé, un second offert : ni « gratuit » ni pourcentage, sinon le prix de référence devient obligatoire (CDE art. VI.18).
+// Bandeau de la campagne de promotion en cours, sur toutes les pages publiques (Admin › Campagnes). Les pages sont pré-rendues :
+// le bandeau part vide, un petit script lit /api/campagne (textes des trois langues, dates) puis l'affiche avec le compteur jusqu'à la fin.
+// Caché sans JavaScript, sans campagne, ou fermé par la visiteuse pour la session. ?promo dans l'URL : aperçu de la prochaine campagne avant sa date.
 import { FOLDER, type Lang } from '../lib/site';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-// Bruxelles est à UTC+1 en décembre : 30/11 0 h 00 et 11/12 23 h 59, heure de Bruxelles
-const START_UTC = '2026-11-29T23:00:00Z';
-const END_UTC = '2026-12-11T22:59:59Z';
-
-const T: Record<Lang, { title: string; offer: string; left: string; days: string; hours: string; minutes: string; book: string; close: string }> = {
-  fr: { title: 'Un soin réservé, un second offert', offer: "Hydra Signature, jusqu'au 11 décembre", left: 'Il reste', days: 'jours', hours: 'heures', minutes: 'min', book: 'Réserver mon soin', close: "Fermer l'annonce" },
-  nl: { title: 'Eén behandeling geboekt, een tweede cadeau', offer: 'Hydra Signature, tot 11 december', left: 'Nog', days: 'dagen', hours: 'uur', minutes: 'min', book: 'Mijn behandeling boeken', close: 'Melding sluiten' },
-  en: { title: 'Book one treatment, receive a second', offer: 'Hydra Signature, until 11 December', left: 'Time left', days: 'days', hours: 'hours', minutes: 'min', book: 'Book my treatment', close: 'Close notice' },
+const T: Record<Lang, { left: string; days: string; hours: string; minutes: string; book: string; close: string }> = {
+  fr: { left: 'Il reste', days: 'jours', hours: 'heures', minutes: 'min', book: 'Réserver mon soin', close: "Fermer l'annonce" },
+  nl: { left: 'Nog', days: 'dagen', hours: 'uur', minutes: 'min', book: 'Mijn behandeling boeken', close: 'Melding sluiten' },
+  en: { left: 'Time left', days: 'days', hours: 'hours', minutes: 'min', book: 'Book my treatment', close: 'Close notice' },
 };
 const L = T[lang];
 ---
-<aside class="promo" data-start={START_UTC} data-end={END_UTC} aria-label={`${L.title}. ${L.offer}`} hidden>
+<aside class="promo" data-lang={lang} hidden>
   <div class="promo__fond" aria-hidden="true"><svg class="promo__deco" style="left:3%;top:8%;width:26px;height:26px;transform:rotate(-15deg)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M4 12h16M6.3 6.3l11.4 11.4M17.7 6.3 6.3 17.7M12 5l-2-2m2 2 2-2M12 19l-2 2m2-2 2 2M5 12l-2-2m2 2-2 2M19 12l2-2m-2 2 2 2"/></svg><svg class="promo__deco" style="left:9%;top:52%;width:30px;height:30px;transform:rotate(12deg)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v4M12 7c-2 0-3.5-1.2-3.5-2.6S10 2.5 12 7Zm0 0c2 0 3.5-1.2 3.5-2.6S14 2.5 12 7Z"/><rect x="3" y="7" width="18" height="4.5" rx="1"/><path d="M5 11.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8.5M12 11.5V21"/></svg><svg class="promo__deco" style="left:16%;top:18%;width:16px;height:16px;transform:rotate(40deg)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M4 12h16M6.3 6.3l11.4 11.4M17.7 6.3 6.3 17.7M12 5l-2-2m2 2 2-2M12 19l-2 2m2-2 2 2M5 12l-2-2m2 2-2 2M19 12l2-2m-2 2 2 2"/></svg><svg class="promo__deco" style="left:22%;top:56%;width:28px;height:28px;transform:rotate(-10deg)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 7.5 8h2L6 13h2.5L5 18h14l-3.5-5H18l-3.5-5h2L12 2ZM10.5 18v4h3v-4"/></svg><svg class="promo__deco" style="left:29%;top:6%;width:20px;height:20px;transform:rotate(25deg)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M4 12h16M6.3 6.3l11.4 11.4M17.7 6.3 6.3 17.7M12 5l-2-2m2 2 2-2M12 19l-2 2m2-2 2 2M5 12l-2-2m2 2-2 2M19 12l2-2m-2 2 2 2"/></svg><svg class="promo__deco" style="left:36%;top:50%;width:22px;height:22px;transform:rotate(-20deg)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v4M12 7c-2 0-3.5-1.2-3.5-2.6S10 2.5 12 7Zm0 0c2 0 3.5-1.2 3.5-2.6S14 2.5 12 7Z"/><rect x="3" y="7" width="18" height="4.5" rx="1"/><path d="M5 11.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8.5M12 11.5V21"/></svg><svg class="promo__deco" style="left:43%;top:22%;width:14px;height:14px;transform:rotate(0deg)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M4 12h16M6.3 6.3l11.4 11.4M17.7 6.3 6.3 17.7M12 5l-2-2m2 2 2-2M12 19l-2 2m2-2 2 2M5 12l-2-2m2 2-2 2M19 12l2-2m-2 2 2 2"/></svg><svg class="promo__deco" style="left:50%;top:58%;width:24px;height:24px;transform:rotate(15deg)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 7.5 8h2L6 13h2.5L5 18h14l-3.5-5H18l-3.5-5h2L12 2ZM10.5 18v4h3v-4"/></svg><svg class="promo__deco" style="left:57%;top:10%;width:18px;height:18px;transform:rotate(-35deg)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M4 12h16M6.3 6.3l11.4 11.4M17.7 6.3 6.3 17.7M12 5l-2-2m2 2 2-2M12 19l-2 2m2-2 2 2M5 12l-2-2m2 2-2 2M19 12l2-2m-2 2 2 2"/></svg><svg class="promo__deco" style="left:64%;top:54%;width:26px;height:26px;transform:rotate(8deg)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v4M12 7c-2 0-3.5-1.2-3.5-2.6S10 2.5 12 7Zm0 0c2 0 3.5-1.2 3.5-2.6S14 2.5 12 7Z"/><rect x="3" y="7" width="18" height="4.5" rx="1"/><path d="M5 11.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8.5M12 11.5V21"/></svg><svg class="promo__deco" style="left:71%;top:16%;width:16px;height:16px;transform:rotate(30deg)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M4 12h16M6.3 6.3l11.4 11.4M17.7 6.3 6.3 17.7M12 5l-2-2m2 2 2-2M12 19l-2 2m2-2 2 2M5 12l-2-2m2 2-2 2M19 12l2-2m-2 2 2 2"/></svg><svg class="promo__deco" style="left:78%;top:52%;width:30px;height:30px;transform:rotate(-14deg)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 7.5 8h2L6 13h2.5L5 18h14l-3.5-5H18l-3.5-5h2L12 2ZM10.5 18v4h3v-4"/></svg><svg class="promo__deco" style="left:85%;top:8%;width:22px;height:22px;transform:rotate(20deg)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M4 12h16M6.3 6.3l11.4 11.4M17.7 6.3 6.3 17.7M12 5l-2-2m2 2 2-2M12 19l-2 2m2-2 2 2M5 12l-2-2m2 2-2 2M19 12l2-2m-2 2 2 2"/></svg><svg class="promo__deco" style="left:91%;top:56%;width:24px;height:24px;transform:rotate(-8deg)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v4M12 7c-2 0-3.5-1.2-3.5-2.6S10 2.5 12 7Zm0 0c2 0 3.5-1.2 3.5-2.6S14 2.5 12 7Z"/><rect x="3" y="7" width="18" height="4.5" rx="1"/><path d="M5 11.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8.5M12 11.5V21"/></svg><svg class="promo__deco" style="left:97%;top:24%;width:18px;height:18px;transform:rotate(45deg)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M4 12h16M6.3 6.3l11.4 11.4M17.7 6.3 6.3 17.7M12 5l-2-2m2 2 2-2M12 19l-2 2m2-2 2 2M5 12l-2-2m2 2-2 2M19 12l2-2m-2 2 2 2"/></svg></div>
   <div class="wrap">
     <div class="promo__text">
-      <p class="promo__title">{L.title}</p>
-      <p class="promo__offer">{L.offer}</p>
+      <p class="promo__title"></p>
+      <p class="promo__offer"></p>
     </div>
     <p class="promo__left"><span class="promo__lbl">{L.left}</span>
       <span class="promo__chip"><b data-d>0</b><small>{L.days}</small></span>
@@ -36,20 +32,27 @@ const L = T[lang];
 <script is:inline>
 (()=>{
   const p=document.querySelector('.promo');if(!p)return;
-  // Le ruban du hero vient plus bas dans la page : on le cherche à chaque fois et on rejoue après le chargement
-  const show=v=>{p.hidden=!v;const r=document.querySelector('.hero__ruban');if(r)r.hidden=!v;};
-  const force=new URLSearchParams(location.search).has('promo');
-  try{if(!force&&sessionStorage.getItem('promo-hydra')==='1')return;}catch{}
-  const start=Date.parse(p.dataset.start),end=Date.parse(p.dataset.end);
+  const lang=p.dataset.lang,force=new URLSearchParams(location.search).has('promo');
+  const ruban=()=>document.querySelector('.hero__ruban');
+  const show=v=>{p.hidden=!v;const r=ruban();if(r)r.hidden=!v||!r.querySelector('.ruban__txt').textContent;};
   const D=p.querySelector('[data-d]'),H=p.querySelector('[data-h]'),M=p.querySelector('[data-m]');
-  const tick=()=>{
-    const now=Date.now();
-    if(!force&&(now<start||now>end)){show(false);return;}
-    const ms=Math.max(0,end-now);
-    D.textContent=String(Math.floor(ms/864e5));H.textContent=String(Math.floor(ms%864e5/36e5));M.textContent=String(Math.floor(ms%36e5/6e4));show(true);
-  };
-  tick();document.addEventListener('DOMContentLoaded',tick);setInterval(tick,3e4);
-  p.querySelector('.promo__close').addEventListener('click',()=>{p.hidden=true;try{sessionStorage.setItem('promo-hydra','1')}catch{}});
+  fetch('/api/campagne'+(force?'?apercu':''),{credentials:'omit'}).then(r=>r.ok&&r.status!==204?r.json():null).then(c=>{
+    if(!c)return;
+    const key='promo-fermee:'+c.slug;
+    try{if(!force&&sessionStorage.getItem(key)==='1')return;}catch{}
+    const t=c.title[lang]||c.title.fr,o=c.offer[lang]||c.offer.fr||'';
+    p.querySelector('.promo__title').textContent=t;p.querySelector('.promo__offer').textContent=o;p.setAttribute('aria-label',o?t+'. '+o:t);
+    const rt=document.querySelector('.hero__ruban .ruban__txt');if(rt)rt.textContent=c.ribbon[lang]||c.ribbon.fr||'';
+    const start=Date.parse(c.start),end=Date.parse(c.end);
+    const tick=()=>{
+      const now=Date.now();
+      if(!force&&(now<start||now>end)){show(false);return;}
+      const ms=Math.max(0,end-now);
+      D.textContent=String(Math.floor(ms/864e5));H.textContent=String(Math.floor(ms%864e5/36e5));M.textContent=String(Math.floor(ms%36e5/6e4));show(true);
+    };
+    tick();document.addEventListener('DOMContentLoaded',tick);setInterval(tick,3e4);
+    p.querySelector('.promo__close').addEventListener('click',()=>{show(false);try{sessionStorage.setItem(key,'1')}catch{}});
+  }).catch(()=>{});
 })();
 </script>
 
@@ -76,7 +79,7 @@ const L = T[lang];
   .promo__close:hover,.promo__close:focus-visible{opacity:1}
   @media (max-width:767px){
     .promo .wrap{flex-wrap:wrap;gap:.75rem 1rem;padding:.9rem 0 1rem}
-    .promo__text{flex:1 1 calc(100% - 60px);order:0}
+    .promo__text{flex:1 1 calc(100% - 60px);order:0;text-align:center;padding-left:44px}
     .promo__title{font-size:1.125rem}
     .promo__close{order:1}
     .promo__left{order:2;flex:1 1 100%;justify-content:flex-start}

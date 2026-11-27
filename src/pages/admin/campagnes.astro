@@ -1,0 +1,108 @@
+---
+export const prerender = false;
+// Campagnes de promotion : bandeau et ruban du site public entre deux dates, soin offert à la réservation. Jamais supprimées, désactivées.
+import Admin from './_layout.astro';
+import { adminId, byCategory, listServices, readForm } from '../../lib/server/admin.ts';
+import { campaignState, listCampaigns, saveCampaign, STATE_LABELS, toggleCampaign } from '../../lib/server/campagnes.ts';
+import { todayBrussels } from '../../lib/server/pricing.ts';
+
+const me = adminId(Astro.locals);
+if (!me) return new Response(null, { status: 404 });
+const DONE: Record<string, string> = { save: 'Campagne enregistrée.', toggle: 'État de la campagne modifié.' };
+let error = '';
+let f: Record<string, string> = { active: 'on' };
+if (Astro.request.method === 'POST') {
+  const form = await readForm(Astro.request);
+  if (!form) return new Response(null, { status: 413 });
+  const toggle = form.get('action') === 'toggle';
+  const r = toggle ? await toggleCampaign(me, form) : await saveCampaign(me, form);
+  if (r.ok) return Astro.redirect(`/admin/campagnes?ok=${toggle ? 'toggle' : 'save'}#c-${r.id}`, 303);
+  error = r.error;
+  if (!toggle) f = Object.fromEntries([...form].map(([k, x]) => [k, String(x)]));
+  Astro.response.status = 400;
+}
+const done = DONE[Astro.url.searchParams.get('ok') ?? ''];
+const [campaigns, services] = await Promise.all([listCampaigns(), listServices()]);
+const edit = Astro.request.method === 'GET' ? campaigns.find((c) => String(c.id) === Astro.url.searchParams.get('id')) : undefined;
+if (edit) f = Object.fromEntries(Object.entries(edit).map(([k, v]) => [k, k === 'active' ? (v ? 'on' : '') : v == null ? '' : String(v)]));
+const today = todayBrussels();
+const day = (d: string) => d.split('-').reverse().join('/');
+const groups = byCategory(services.filter((s) => s.active));
+const langs = [['fr', 'FR'], ['nl', 'NL'], ['en', 'EN']] as const;
+---
+<Admin title="Campagnes">
+{done && <p class="notice" role="status">{done}</p>}
+{error && <p class="notice notice--error" role="alert">{error}</p>}
+<p>Une campagne affiche un bandeau en haut de toutes les pages du site, avec un compteur jusqu'à sa fin, et un ruban sur l'image d'accueil si le texte du ruban est rempli. Si un soin offert est choisi, chaque rendez-vous confirmé sur ce soin pendant la campagne envoie à la cliente un bon cadeau pour le même soin. Les dates sont celles de Bruxelles, fin de journée comprise. Pour relire le bandeau avant la date : ajouter <code>?promo</code> à l'adresse d'une page du site.</p>
+{campaigns.length === 0 ? <p>Aucune campagne pour l'instant.</p> : (
+  <div class="table-wrap"><table class="data-table">
+    <thead><tr><th scope="col">Campagne</th><th scope="col">Période</th><th scope="col">Bandeau</th><th scope="col">Soin offert</th><th scope="col">Bons</th><th scope="col">État</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+    <tbody>{campaigns.map((c) => (
+      <tr id={`c-${c.id}`}>
+        <td><strong>{c.slug}</strong></td>
+        <td>du {day(c.starts_on)} au {day(c.ends_on)}</td>
+        <td>{c.title_fr}{c.offer_fr && <><br><small>{c.offer_fr}</small></>}{c.ribbon_fr && <><br><small>Ruban : {c.ribbon_fr}</small></>}</td>
+        <td>{c.service ? <>{c.service}<br><small>bon valable jusqu'au {day(c.gift_until!)}</small></> : 'Aucun'}</td>
+        <td>{c.gifts}</td>
+        <td>{STATE_LABELS[campaignState(c, today)]}</td>
+        <td class="cell">
+          <a class="btn btn--ghost" href={`/admin/campagnes?id=${c.id}#campagne-form`}>Modifier<span class="visually-hidden"> {c.slug}</span></a>
+          <form class="inline-form" method="post">
+            <input type="hidden" name="action" value="toggle"><input type="hidden" name="id" value={c.id}>
+            {!c.active && <input type="hidden" name="active" value="on">}
+            <button class="btn btn--ghost" type="submit">{c.active ? 'Désactiver' : 'Activer'}<span class="visually-hidden"> {c.slug}</span></button>
+          </form>
+        </td>
+      </tr>
+    ))}</tbody>
+  </table></div>
+)}
+
+<section aria-labelledby="campagne-form">
+<h2 id="campagne-form">{f.id ? `Modifier la campagne ${f.slug}` : 'Nouvelle campagne'}</h2>
+{f.id && <p><a href="/admin/campagnes#campagne-form">Créer plutôt une nouvelle campagne</a></p>}
+<form class="form" method="post" action="/admin/campagnes#campagne-form">
+  <input type="hidden" name="action" value="save">
+  {f.id && <input type="hidden" name="id" value={f.id}>}
+  <div class="field">
+    <label for="slug">Identifiant</label>
+    <input id="slug" name="slug" value={f.slug} maxlength="40" pattern="[a-z0-9\-]{3,40}" required autocomplete="off" aria-describedby="slug-hint">
+    <span class="hint" id="slug-hint">3 à 40 caractères, minuscules, chiffres ou tirets (par exemple hiver-2026). Jamais affiché aux clientes.</span>
+  </div>
+  <div class="field"><label for="starts_on">Du</label><input id="starts_on" name="starts_on" type="date" value={f.starts_on} required></div>
+  <div class="field"><label for="ends_on">Au, inclus</label><input id="ends_on" name="ends_on" type="date" value={f.ends_on} required></div>
+  {langs.map(([l, label]) => (
+    <fieldset class="group">
+      <legend>Textes {label}</legend>
+      <div class="field"><label for={`title_${l}`}>Titre du bandeau</label><input id={`title_${l}`} name={`title_${l}`} value={f[`title_${l}`]} maxlength="80" required></div>
+      <div class="field"><label for={`offer_${l}`}>Ligne sous le titre (facultatif)</label><input id={`offer_${l}`} name={`offer_${l}`} value={f[`offer_${l}`]} maxlength="120"></div>
+      <div class="field"><label for={`ribbon_${l}`}>Ruban sur l'image d'accueil (vide = pas de ruban)</label><input id={`ribbon_${l}`} name={`ribbon_${l}`} value={f[`ribbon_${l}`]} maxlength="30"></div>
+    </fieldset>
+  ))}
+  <fieldset class="group">
+    <legend>Soin offert</legend>
+    <p class="hint">Un rendez-vous confirmé sur ce soin pendant la campagne envoie un bon cadeau pour le même soin. Laisser « Aucun » pour une campagne d'affichage seulement.</p>
+    <div class="field">
+      <label for="gift_service_id">Soin</label>
+      <select id="gift_service_id" name="gift_service_id">
+        <option value="">Aucun</option>
+        {groups.map((g) => <optgroup label={g.label}>{g.items.map((s) => <option value={s.id} selected={String(s.id) === f.gift_service_id}>{s.name_fr}</option>)}</optgroup>)}
+      </select>
+    </div>
+    <div class="field"><label for="gift_until">Le bon est valable jusqu'au</label><input id="gift_until" name="gift_until" type="date" value={f.gift_until}></div>
+  </fieldset>
+  <label class="check"><input type="checkbox" name="active" checked={!!f.active}><span>Active</span></label>
+  <button class="btn btn--solid" type="submit">{f.id ? 'Enregistrer les modifications' : 'Créer la campagne'}</button>
+</form>
+</section>
+</Admin>
+
+<style>
+  .cell .btn{min-height:44px;padding:.5rem 1rem;margin:0 .5rem .5rem 0}
+  .group{border:1px solid var(--line-soft);border-radius:12px;padding:.75rem 1rem 1rem;margin:0 0 1rem;background:var(--bg);display:grid;gap:.75rem}
+  .group legend{font-weight:500;padding:0 .25rem}
+  .hint{color:var(--text-soft);font-size:.875rem;margin:0}
+  select{min-height:44px;width:100%;padding:.5rem .75rem;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);font:inherit}
+  section{margin-top:2.5rem}
+  td small{color:var(--text-soft)}
+</style>

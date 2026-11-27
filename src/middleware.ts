@@ -22,6 +22,8 @@ const PUBLIC = new Set([
   '/api/stripe/webhook',
   // Habillage de saison du site public (même réponse pour tous, sans session)
   '/api/saison',
+  // Campagne de promotion en cours, pour le bandeau des pages publiques (même réponse pour tous)
+  '/api/campagne',
   // Qui est connecté, pour l'en-tête des pages pré-rendues : 204 sans session
   '/api/moi',
   // Avis Google de l'Accueil, et tâches planifiées (protégées par TASKS_SECRET)
