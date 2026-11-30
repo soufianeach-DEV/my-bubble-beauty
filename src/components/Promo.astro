@@ -61,6 +61,15 @@ const L = T[lang];
   .promo__text{flex:1;min-width:0}
   .promo__title{margin:0;font:600 1.25rem/1.15 var(--f-title);letter-spacing:.01em}
   .promo__offer{margin:.15rem 0 0;font-size:.9375rem;opacity:.92}
+  /* Sur grand écran, titre et ligne de l'offre sur une seule ligne, un peu plus grands */
+  @media (min-width:768px){
+    .promo .wrap{gap:1.25rem 1.5rem}
+    .promo__text{display:flex;align-items:baseline;flex-wrap:wrap;gap:.25rem 1rem}
+    .promo__title{font-size:1.5rem;white-space:nowrap}
+    .promo__offer{margin:0;font-size:1.0625rem;white-space:nowrap}
+  }
+  /* Écran moyen (portable) : sans le mot « Il reste », titre et ligne tiennent encore sur une ligne */
+  @media (min-width:768px) and (max-width:1399px){.promo__lbl{display:none}}
   .promo__left{margin:0;display:flex;align-items:center;gap:.5rem;flex:none}
   .promo__lbl{font-size:.8125rem;letter-spacing:.08em;text-transform:uppercase;opacity:.85;margin-right:.25rem}
   .promo__chip{display:inline-grid;justify-items:center;min-width:52px;padding:.3rem .45rem;border-radius:12px;background:var(--p-chip);color:var(--p-chip-ink);line-height:1}
