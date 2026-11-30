@@ -35,6 +35,9 @@ const L = T[lang];
   .promo{--p-bg:#7A2935;--p-ink:#FFF8EE;--p-chip:#F2C9CF;--p-chip-ink:#7A2935;background:var(--p-bg);color:var(--p-ink);position:relative;overflow:hidden}
   .promo::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 140% at 85% 50%,rgb(242 201 207 / .22),transparent 70%);pointer-events:none}
   .promo[hidden]{display:none}
+  /* Sur grand écran le bandeau reste collé en haut au défilement, au-dessus de l'en-tête (qui descend de sa hauteur, --promo-h posée par promo.js).
+     Sur téléphone il prend un tiers de l'écran : il défile avec la page. */
+  @media (min-width:768px){.promo{position:sticky;top:0;z-index:51}}
   /* Décor de fête en fond, en transparence : cadeaux, sapins, flocons */
   .promo__fond{position:absolute;inset:0;overflow:hidden;pointer-events:none}
   .promo__deco{position:absolute;color:#F2C9CF;opacity:.22}

@@ -74,7 +74,7 @@
 
 /* ---------- Base ---------- */
 *,*::before,*::after{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--header-h) + 1rem)}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--header-h) + var(--promo-h,0px) + 1rem)}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 :root[data-motion="off"]{scroll-behavior:auto}
 body{margin:0;background:var(--bg) var(--grain);color:var(--text);font:400 1.0625rem/1.65 var(--f-text);overflow-x:clip;text-rendering:optimizeLegibility}
@@ -111,7 +111,7 @@ p{margin:0 0 1em}
 }
 
 /* ---------- En-tête : seul élément en verre dépoli ---------- */
-.site-header{position:sticky;top:0;z-index:50;height:var(--header-h);background:rgb(255 251 249 / .82);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);border-bottom:1px solid var(--line-soft)}
+.site-header{position:sticky;top:var(--promo-h,0px);z-index:50;height:var(--header-h);background:rgb(255 251 249 / .82);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);border-bottom:1px solid var(--line-soft)}
 @media (prefers-color-scheme:dark){:where(:root:not([data-theme="light"])) .site-header{background:rgb(89 59 63 / .82)}}
 :where(:root[data-theme="dark"]) .site-header{background:rgb(89 59 63 / .82)}
 .site-header .wrap{height:100%;display:flex;align-items:center;gap:1.5rem}

@@ -5,7 +5,10 @@
   const p=document.querySelector('.promo');if(!p)return;
   const lang=p.dataset.lang,force=new URLSearchParams(location.search).has('promo');
   const ruban=()=>document.querySelector('.hero__ruban');
-  const show=v=>{p.hidden=!v;const r=ruban();if(r)r.hidden=!v||!r.querySelector('.ruban__txt').textContent;};
+  // --promo-h : hauteur du bandeau collant, l'en-tête se cale dessous (sticky lui aussi) ; 0 quand il est caché ou défile (téléphone)
+  const haut=()=>document.documentElement.style.setProperty('--promo-h',(!p.hidden&&getComputedStyle(p).position==='sticky'?p.offsetHeight:0)+'px');
+  const show=v=>{p.hidden=!v;const r=ruban();if(r)r.hidden=!v||!r.querySelector('.ruban__txt').textContent;haut();};
+  addEventListener('resize',haut);
   const D=p.querySelector('[data-d]'),H=p.querySelector('[data-h]'),M=p.querySelector('[data-m]');
   fetch('/api/campagne'+(force?'?apercu':''),{credentials:'omit'}).then(r=>r.ok&&r.status!==204?r.json():null).then(c=>{
     if(!c)return;
