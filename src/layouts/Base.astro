@@ -103,6 +103,8 @@ const year = new Date().getFullYear();
 <script is:inline src={`/assets/js/main.js?v=${JS_VERSION}`} defer></script>
 {/* Habillage de saison (neige, givre, bandeau) : site public seulement, jamais l'admin (bare) */}
 {!bare && <script is:inline src={`/assets/js/saison.js?v=${JS_VERSION}`} defer></script>}
+{/* Bandeau de la campagne en cours : fichier séparé, la CSP interdit le script inline */}
+{!bare && <script is:inline src={`/assets/js/promo.js?v=${JS_VERSION}`} defer></script>}
 {GOATCOUNTER_ENDPOINT && !noindex && <script is:inline src={`/assets/js/stats.js?v=${JS_VERSION}`} data-gc={GOATCOUNTER_ENDPOINT} defer></script>}
 {jsonld && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonld)} />}
 </head>

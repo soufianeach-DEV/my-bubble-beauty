@@ -1044,7 +1044,21 @@ dialog.lightbox::backdrop{background:rgb(24 14 16 / .92)}
   .hero__ruban{overflow:hidden;background-image:none;padding:3rem 0}
   .hero__ruban .ruban__txt{font-size:2rem;letter-spacing:.24em}
   .hero__ruban>.ruban__ico:not(.ruban__eparse){display:none}
-  .ruban__eparse{display:block;position:absolute;left:calc(50% + var(--k));top:var(--y);width:var(--s);height:var(--s);transform:rotate(var(--r));z-index:1}
+  .ruban__eparse{display:block;position:absolute;z-index:1}
+  .ruban__eparse:nth-of-type(1){left:calc(50% + -640px);top:38%;width:40px;height:40px;transform:rotate(15deg)}
+  .ruban__eparse:nth-of-type(2){left:calc(50% + -570px);top:12%;width:26px;height:26px;transform:rotate(-20deg)}
+  .ruban__eparse:nth-of-type(3){left:calc(50% + -500px);top:42%;width:42px;height:42px;transform:rotate(-8deg)}
+  .ruban__eparse:nth-of-type(4){left:calc(50% + -430px);top:16%;width:24px;height:24px;transform:rotate(30deg)}
+  .ruban__eparse:nth-of-type(5){left:calc(50% + -360px);top:40%;width:42px;height:42px;transform:rotate(10deg)}
+  .ruban__eparse:nth-of-type(6){left:calc(50% + -290px);top:14%;width:28px;height:28px;transform:rotate(-35deg)}
+  .ruban__eparse:nth-of-type(7){left:calc(50% + -240px);top:44%;width:38px;height:38px;transform:rotate(12deg)}
+  .ruban__eparse:nth-of-type(8){left:calc(50% + 240px);top:14%;width:38px;height:38px;transform:rotate(-12deg)}
+  .ruban__eparse:nth-of-type(9){left:calc(50% + 300px);top:42%;width:28px;height:28px;transform:rotate(25deg)}
+  .ruban__eparse:nth-of-type(10){left:calc(50% + 370px);top:12%;width:42px;height:42px;transform:rotate(10deg)}
+  .ruban__eparse:nth-of-type(11){left:calc(50% + 440px);top:44%;width:24px;height:24px;transform:rotate(-30deg)}
+  .ruban__eparse:nth-of-type(12){left:calc(50% + 510px);top:14%;width:42px;height:42px;transform:rotate(8deg)}
+  .ruban__eparse:nth-of-type(13){left:calc(50% + 580px);top:40%;width:26px;height:26px;transform:rotate(20deg)}
+  .ruban__eparse:nth-of-type(14){left:calc(50% + 650px);top:14%;width:40px;height:40px;transform:rotate(-15deg)}
 }
 .hero__ruban[hidden]{display:none}
 @media (max-width:767px){.hero__ruban{left:0;top:36%;width:100%;margin-left:0;font-size:1.0625rem;letter-spacing:.12em;padding:1.5rem 0;transform:none;gap:.6rem}.hero__ruban .ruban__ico{width:26px;height:26px}.hero__ruban .ruban__txt{white-space:nowrap}}
