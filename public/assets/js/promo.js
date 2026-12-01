@@ -17,6 +17,8 @@
     const t=c.title[lang]||c.title.fr,o=c.offer[lang]||c.offer.fr||'';
     p.querySelector('.promo__title').textContent=t;p.querySelector('.promo__offer').textContent=o;p.setAttribute('aria-label',o?t+'. '+o:t);
     const rt=document.querySelector('.hero__ruban .ruban__txt');if(rt)rt.textContent=c.ribbon[lang]||c.ribbon.fr||'';
+    // Le bouton mène droit au soin offert (étape 2 de la réservation, ?soin=slug), s'il y en a un
+    const btn=p.querySelector('.promo__btn');if(btn&&c.gift)btn.href=btn.getAttribute('href').split('?')[0]+'?soin='+encodeURIComponent(c.gift);
     const start=Date.parse(c.start),end=Date.parse(c.end);
     const tick=()=>{
       const now=Date.now();

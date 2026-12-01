@@ -11,6 +11,7 @@ type Texts = {
   chooseService: string;
   minutes: (n: number) => string;
   chooseDay: string;
+  plusOne: string;
   change: string;
   day: string;
   showSlots: string;
@@ -58,6 +59,7 @@ export const RESERVER: Record<Lang, Texts> = {
     chooseService: 'Choisissez votre prestation',
     minutes: (n) => `${n} min`,
     chooseDay: 'Choisissez un jour et une heure',
+    plusOne: '+1 offert',
     change: 'Changer de prestation',
     day: 'Jour',
     showSlots: 'Voir les créneaux',
@@ -120,6 +122,7 @@ export const RESERVER: Record<Lang, Texts> = {
     chooseService: 'Kies uw behandeling',
     minutes: (n) => `${n} min`,
     chooseDay: 'Kies een dag en een uur',
+    plusOne: '+1 cadeau',
     change: 'Andere behandeling kiezen',
     day: 'Dag',
     showSlots: 'Toon de tijdstippen',
@@ -182,6 +185,7 @@ export const RESERVER: Record<Lang, Texts> = {
     chooseService: 'Choose your treatment',
     minutes: (n) => `${n} min`,
     chooseDay: 'Choose a day and a time',
+    plusOne: '+1 offered',
     change: 'Choose another treatment',
     day: 'Day',
     showSlots: 'Show times',

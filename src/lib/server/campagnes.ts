@@ -23,11 +23,11 @@ export const campaignState = (c: Pick<Campaign, 'starts_on' | 'ends_on' | 'activ
 
 // Ce que le site public reçoit (/api/campagne) : textes des trois langues, bornes en instants UTC (minuit à Bruxelles, fin de journée incluse)
 export type PublicCampaign = {
-  slug: string; start: string; end: string;
+  slug: string; start: string; end: string; gift: string | null;
   title: Record<Lang, string>; offer: Record<Lang, string>; ribbon: Record<Lang, string>;
 };
-const toPublic = (c: Campaign & { start: Date; end: Date }): PublicCampaign => ({
-  slug: c.slug, start: c.start.toISOString(), end: c.end.toISOString(),
+const toPublic = (c: Campaign & { start: Date; end: Date; gift: string | null }): PublicCampaign => ({
+  slug: c.slug, start: c.start.toISOString(), end: c.end.toISOString(), gift: c.gift,
   title: { fr: c.title_fr, nl: c.title_nl, en: c.title_en },
   offer: { fr: c.offer_fr, nl: c.offer_nl, en: c.offer_en },
   ribbon: { fr: c.ribbon_fr, nl: c.ribbon_nl, en: c.ribbon_en },
@@ -35,13 +35,18 @@ const toPublic = (c: Campaign & { start: Date; end: Date }): PublicCampaign => (
 
 // Campagne en cours aujourd'hui (jour de Bruxelles). preview : sinon la prochaine à venir, pour relire le bandeau avant la date.
 export async function publicCampaign(preview = false): Promise<PublicCampaign | null> {
-  const [c] = await sql<(Campaign & { start: Date; end: Date })[]>`
-    SELECT slug, starts_on::text, ends_on::text, title_fr, title_nl, title_en, offer_fr, offer_nl, offer_en, ribbon_fr, ribbon_nl, ribbon_en,
-      (starts_on::timestamp AT TIME ZONE 'Europe/Brussels') AS start, ((ends_on + 1)::timestamp AT TIME ZONE 'Europe/Brussels') AS "end"
-    FROM campaigns WHERE active AND ends_on >= current_date ${preview ? sql`` : sql`AND starts_on <= current_date`}
-    ORDER BY starts_on, id LIMIT 1`;
+  const [c] = await sql<(Campaign & { start: Date; end: Date; gift: string | null })[]>`
+    SELECT c.slug, c.starts_on::text, c.ends_on::text, c.title_fr, c.title_nl, c.title_en, c.offer_fr, c.offer_nl, c.offer_en, c.ribbon_fr, c.ribbon_nl, c.ribbon_en,
+      (c.starts_on::timestamp AT TIME ZONE 'Europe/Brussels') AS start, ((c.ends_on + 1)::timestamp AT TIME ZONE 'Europe/Brussels') AS "end", s.slug AS gift
+    FROM campaigns c LEFT JOIN services s ON s.id = c.gift_service_id
+    WHERE c.active AND c.ends_on >= current_date ${preview ? sql`` : sql`AND c.starts_on <= current_date`}
+    ORDER BY c.starts_on, c.id LIMIT 1`;
   return c ? toPublic(c) : null;
 }
+
+// La mention « +1 » de la réservation : seulement le soin offert de la campagne, pendant sa fenêtre (bornes de /api/campagne).
+export const giftApplies = (c: PublicCampaign | null, serviceSlug: string, now = Date.now()): boolean =>
+  !!c?.gift && c.gift === serviceSlug && now >= Date.parse(c.start) && now <= Date.parse(c.end);
 
 const MESSAGE: Record<Lang, (day: string) => string> = {
   fr: (d) => `Offert avec votre rendez-vous du ${d}, à réserver après celui-ci. Pour vous, ou pour une personne qui vous est chère.`,

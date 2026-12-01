@@ -11,6 +11,7 @@ import { createBooking, MAX_UPCOMING, type BookingError } from '../../lib/server
 import { euros, isDay, todayBrussels } from '../../lib/server/pricing.ts';
 import { bookingOpen, quote, type Quote } from '../../lib/server/quote.ts';
 import { bookableServices, slots, type Slot } from '../../lib/server/slots.ts';
+import { giftApplies, publicCampaign } from '../../lib/server/campagnes.ts';
 import { setConsent } from '../../lib/server/rgpd.ts';
 import { COMPTE } from '../../data/i18n/compte.ts';
 
@@ -41,6 +42,8 @@ const dayLabel = (day: string) => fmt({ weekday: 'long', day: 'numeric', month: 
 
 const services = await bookableServices(lang);
 const open = services.length > 0 && (await bookingOpen());
+// Campagne en cours : mention « +1 » à l'étape 2 sur le soin offert seulement (une lecture qui échoue ne bloque pas la réservation)
+const campaign = open ? await publicCampaign().catch(() => null) : null;
 const pick = (id: number) => services.find((s) => s.id === id) ?? null;
 // Mêmes catégories et libellés que les filtres des tarifs du site
 const groups = t(lang).home.tarifs.filters
@@ -236,7 +239,7 @@ const summary = error ?? promoMsg ?? (preError ? L.err.service : null);
 <section aria-labelledby="h-step">
 <p class="eyebrow">{L.step(2)}</p>
 <h2 id="h-step">{L.chooseDay}</h2>
-<p><strong>{svc.name}</strong>, {L.minutes(svc.duration_min)}, {euros(svc.price_cents, lang)}. <a href={base}>{L.change}</a></p>
+<p><strong>{svc.name}</strong>, {L.minutes(svc.duration_min)}, {euros(svc.price_cents, lang)}. {giftApplies(campaign, svc.slug) && <span class="plus">{L.plusOne}</span>}<a href={base}>{L.change}</a></p>
 <DayPicker lang={lang} day={day} today={today} lastDay={lastDay} label={L.day} href={(d) => `${base}?service=${svc.id}&jour=${d}`} />
 <h3 id="h-slots">{L.slotsOf(dayLabel(day))}</h3>
 {list.length ? (
@@ -323,6 +326,8 @@ const summary = error ?? promoMsg ?? (preError ? L.err.service : null);
 </Base>
 
 <style>
+/* Pastille « +1 » du soin offert par la campagne, couleurs du bandeau */
+.plus{display:inline-block;margin:0 .6rem 0 .1rem;padding:.2rem .7rem;border-radius:999px;background:#7A2935;color:#FFF8EE;font:600 .8125rem/1.4 var(--f-text);letter-spacing:.06em;text-transform:uppercase;vertical-align:middle}
 .group{margin-top:.75rem;background:var(--surface);border:1px solid var(--line-soft);border-radius:calc(var(--radius) / 2)}
 .group summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:.75rem;padding:1rem 1.25rem}
 .group summary::-webkit-details-marker{display:none}
