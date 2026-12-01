@@ -98,18 +98,18 @@ const day = (d: string) => new Intl.DateTimeFormat('fr-BE', { timeZone: 'UTC', d
 
 <style>
   /* Carte au format paysage, couleurs de la marque : brun de la barre d'admin, rose et doré du logo */
-  .voucher{max-width:40rem;aspect-ratio:3/2;display:grid;align-content:center;gap:.6rem;padding:2rem 2.5rem;border-radius:20px;background:#FFFBF9;color:#4E302C;border:1px solid #E8C9A0;box-shadow:0 10px 30px rgb(78 48 44 / .12);overflow-wrap:anywhere}
-  .kicker{margin:0;font:500 .75rem/1 var(--f-text);letter-spacing:.2em;text-transform:uppercase;color:#B07A5A}
+  .voucher{max-width:40rem;aspect-ratio:3/2;display:grid;align-content:center;gap:.6rem;padding:2rem 2.5rem;border-radius:20px;background:#FFFBF9;color:#5E1F29;border:1px solid #E8C9A0;box-shadow:0 10px 30px rgb(94 31 41 / .12);overflow-wrap:anywhere}
+  .kicker{margin:0;font:500 .75rem/1 var(--f-text);letter-spacing:.2em;text-transform:uppercase;color:#B5848F}
   /* Couleurs fixes : la carte reste claire même en thème sombre, comme le papier imprimé */
-  .voucher :is(p,dd,span){color:#4E302C}
+  .voucher :is(p,dd,span){color:#5E1F29}
   .brand{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .4rem;margin:0;font:300 clamp(1.7rem,6vw,2.2rem)/1.1 var(--f-title);overflow-wrap:normal}
-  .voucher .brand span{font:400 1.25em/1 "Allura",cursive;color:#C48A6A}
+  .voucher .brand span{font:400 1.25em/1 "Allura",cursive;color:#D69B9B}
   .voucher dl{display:grid;grid-template-columns:auto 1fr;gap:.35rem 1rem;margin:.75rem 0}
-  .voucher dt{font-size:.8125rem;letter-spacing:.08em;text-transform:uppercase;color:#B07A5A}
+  .voucher dt{font-size:.8125rem;letter-spacing:.08em;text-transform:uppercase;color:#B5848F}
   .voucher dd{margin:0}
   .msg{white-space:pre-line;font-style:italic}
   .code{margin:0;font:600 1.25rem/1.2 monospace;letter-spacing:.12em}
-  .small{margin:0;font-size:.8125rem;color:#7A5A52}
+  .small{margin:0;font-size:.8125rem;color:#7A2935}
   .row-btns{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:1rem 0}
   .acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.75rem;margin-top:1.5rem;max-width:40rem}
   .act{display:grid;gap:.5rem;align-content:start;padding:.85rem 1rem;border:1px solid var(--line-soft);border-radius:12px}

@@ -77,7 +77,7 @@ const year = new Date().getFullYear();
 {noindex && <meta name="robots" content="noindex">}
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#F6ECE8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#482E32" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#6E2430" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href={canonical}>
 {alts.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href}>)}
 {isHome && <link rel="alternate" hreflang="x-default" href={SITE + '/'}>}
@@ -163,7 +163,7 @@ const year = new Date().getFullYear();
     <feMerge result="tout"><feMergeNode in="neige"/><feMergeNode in="coulures"/></feMerge>
     <feGaussianBlur in="tout" stdDeviation={.6 * k} result="flou"/>
     <feColorMatrix in="flou" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 10 -4.2" result="forme"/>
-    <feFlood flood-color="#3A2518" flood-opacity=".4"/><feComposite in2="forme" operator="in"/><feGaussianBlur stdDeviation={.5 * k}/><feOffset dy={1 * k} result="ombre"/>
+    <feFlood flood-color="#5E1F29" flood-opacity=".4"/><feComposite in2="forme" operator="in"/><feGaussianBlur stdDeviation={.5 * k}/><feOffset dy={1 * k} result="ombre"/>
     <feFlood flood-color="#FFF9F8"/><feComposite in2="forme" operator="in" result="blanc"/>
     <feMerge><feMergeNode in="ombre"/><feMergeNode in="blanc"/></feMerge>
   </filter>))}</svg>}

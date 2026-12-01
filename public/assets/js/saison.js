@@ -36,7 +36,7 @@ function flakes(){
     {min:3,max:4.6,v:.95,a:.92,soft:.45,n:.2,chanceC:.25,cBlur:0},{min:6,max:12,v:1.7,a:.3,soft:1,n:.06,chanceC:0,cBlur:0}];
   // Halo rond : cœur blanc chaud puis dégradé jusqu'à zéro. Thème clair : ombre chaude très douce autour (sinon le blanc se perd sur le rose), sauf pour les gros flocons flous qui feraient des anneaux
   const halo=(soft,dark)=>{const S=64,o=d.createElement('canvas');o.width=o.height=S;const g=o.getContext('2d');
-    if(!dark&&soft<1){const sh=g.createRadialGradient(32,32,0,32,32,32);sh.addColorStop(.45,'rgba(120,85,75,.22)');sh.addColorStop(1,'rgba(120,85,75,0)');g.fillStyle=sh;g.fillRect(0,0,S,S)}
+    if(!dark&&soft<1){const sh=g.createRadialGradient(32,32,0,32,32,32);sh.addColorStop(.45,'rgba(122,41,53,.22)');sh.addColorStop(1,'rgba(122,41,53,0)');g.fillStyle=sh;g.fillRect(0,0,S,S)}
     const r=g.createRadialGradient(32,32,0,32,32,26);
     r.addColorStop(0,'rgba(255,252,250,1)');r.addColorStop(Math.max(.05,1-soft),'rgba(255,252,250,.95)');r.addColorStop(1,'rgba(255,252,250,0)');
     g.fillStyle=r;g.fillRect(0,0,S,S);return o};

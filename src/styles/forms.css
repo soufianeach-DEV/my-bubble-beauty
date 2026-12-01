@@ -42,7 +42,7 @@ fieldset.field{border:0;padding:0;margin:0}
 /* Connexion / inscription : une seule carte et une lame oblique (avatar de Souade + marque). Lame à droite à la connexion,
    à gauche à l'inscription. Au clic (auth-swap.js), elle s'étire sur toute la carte ; la page suivante la reprend là
    (transition de vue entre documents) et la pose de l'autre côté. La lame ne tourne jamais, elle traverse. */
-.auth{--blade:46%;--slant:14%;container-type:inline-size;position:relative;display:grid;grid-template-columns:minmax(0,1fr) var(--blade);max-width:1040px;min-height:min(640px,80vh);margin-inline:auto;border:1px solid var(--line-soft);border-radius:var(--radius);overflow:hidden;background:var(--surface);box-shadow:0 30px 70px -45px rgb(59 42 39 / .45)}
+.auth{--blade:46%;--slant:14%;container-type:inline-size;position:relative;display:grid;grid-template-columns:minmax(0,1fr) var(--blade);max-width:1040px;min-height:min(640px,80vh);margin-inline:auto;border:1px solid var(--line-soft);border-radius:var(--radius);overflow:hidden;background:var(--surface);box-shadow:0 30px 70px -45px rgb(94 31 41 / .45)}
 .legal .auth article{max-width:none;margin:0;border:0;border-radius:0;background:none;align-self:center}
 /* Connexion et inscription sur ordinateur : la carte remplit la fenêtre sous l'en-tête, quelle que soit sa largeur, avec la même
    hauteur et la même place sur les deux pages (rien ne bouge au passage de l'une à l'autre). Le contenu en trop défile dans la carte. */
@@ -64,7 +64,7 @@ fieldset.field{border:0;padding:0;margin:0}
 .auth--register{grid-template-columns:var(--blade) minmax(0,1fr)}
 .auth--register article{grid-column:2}
 /* Lame claire en thème clair. En sombre, la lame et son dégradé finissent sur la couleur de la carte (--surface) */
-.auth{--blade-bg:#EAD9CD;--blade-ink:#3B2A27;--blade-veil:linear-gradient(180deg,rgb(234 217 205 / 0) 45%,rgb(234 217 205 / .75) 68%,rgb(246 236 232 / .96));--blade-script:#8A5A52;--blade-line:rgb(59 42 39 / .6);--blade-hover-ink:#FFFBF9}
+.auth{--blade-bg:#EAD9CD;--blade-ink:#5E1F29;--blade-veil:linear-gradient(180deg,rgb(234 217 205 / 0) 45%,rgb(234 217 205 / .75) 68%,rgb(246 236 232 / .96));--blade-script:#7A2935;--blade-line:rgb(94 31 41 / .6);--blade-hover-ink:#FFFBF9}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .auth{--blade-bg:var(--surface);--blade-ink:var(--text);--blade-veil:linear-gradient(180deg,transparent 45%,color-mix(in srgb,var(--surface) 75%,transparent) 68%,var(--surface));--blade-script:var(--link);--blade-line:rgb(255 248 238 / .7);--blade-hover-ink:var(--surface)}}
 :root[data-theme="dark"] .auth{--blade-bg:var(--surface);--blade-ink:var(--text);--blade-veil:linear-gradient(180deg,transparent 45%,color-mix(in srgb,var(--surface) 75%,transparent) 68%,var(--surface));--blade-script:var(--link);--blade-line:rgb(255 248 238 / .7);--blade-hover-ink:var(--surface)}
 .auth__blade{view-transition-name:auth-blade;position:absolute;inset:0 0 0 auto;width:var(--blade);overflow:hidden;color:var(--blade-ink);background:var(--blade-bg);

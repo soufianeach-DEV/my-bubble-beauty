@@ -28,7 +28,7 @@ if(th){
   /* Bouton icône : le nom accessible et l'info-bulle disent l'action */
   const txt=th.querySelector('[data-theme-txt]');
   const sync=()=>{const t=cur(),l=t==='dark'?th.dataset.light:th.dataset.dark;th.setAttribute('aria-label',l);th.title=l;txt&&(txt.textContent=l);
-    root.dataset.theme&&metas.forEach(m=>m.content=t==='dark'?'#1E1615':'#F6ECE8')};
+    root.dataset.theme&&metas.forEach(m=>m.content=t==='dark'?'#6E2430':'#F6ECE8')};
   th.hidden=false;sync();
   th.addEventListener('click',()=>{const t=cur()==='dark'?'light':'dark';root.dataset.theme=t;
     try{localStorage.setItem('mb-theme',t)}catch(e){}sync()});
