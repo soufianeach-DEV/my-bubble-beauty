@@ -1,7 +1,7 @@
 // Gestion de l'institut par l'admin : prestations, horaires, fermetures, codes promo, saisie et annulation de rendez-vous.
 // Toute saisie passe par un schéma de admin-form.ts, toute requête est paramétrée, toute modification est journalisée avec l'admin.
 import { t } from '../site.ts';
-import { agendaForm, bulkServiceForm, deleteBookingForm, closureForm, hoursForm, idForm, newBookingForm, promoForm, serviceForm, toggleForm } from './admin-form.ts';
+import { agendaForm, bulkServiceForm, deleteBookingForm, closureForm, hoursForm, idForm, newBookingForm, promoForm, quickClosure, serviceForm, toggleForm } from './admin-form.ts';
 import { cancelByAdmin, createAdminBooking, deleteBooking, markRefundedManually, rescheduleByAdmin, setArrival, setLate, setNoShow, setPayment } from './booking.ts';
 import { giftClients } from './cadeaux.ts';
 import { unlinkPackage } from './forfaits.ts';
@@ -135,7 +135,7 @@ export const closuresBetween = (from: string, days: number) =>
       AND ends_at > ${from}::text::date::timestamp AT TIME ZONE 'Europe/Brussels' ORDER BY starts_at`;
 
 export async function addClosure(userId: number, form: FormData): Promise<Result> {
-  const p = closureForm.safeParse(fields(form));
+  const p = closureForm.safeParse(quickClosure(fields(form)));
   if (!p.success) return first(p.error);
   const c = p.data;
   try {

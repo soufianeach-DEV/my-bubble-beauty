@@ -1,6 +1,20 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addDays, agendaForm, centsInput, closureForm, hoursForm, monday, newBookingForm, promoForm, serviceForm, toCents, totpForm, bulkServiceForm } from './admin-form.ts';
+import { addDays, agendaForm, centsInput, closureForm, closureLabel, hoursForm, monday, newBookingForm, promoForm, quickClosure, serviceForm, toCents, totpForm, bulkServiceForm } from './admin-form.ts';
+
+test('fermer le cabinet : un jour, quelques heures, une période, et leur libellé', () => {
+  // Un jour de congé : un seul champ jour, journée entière
+  assert.deepEqual(closureForm.safeParse(quickClosure({ jour: '2026-12-07', reason: '' })).data, { starts: '2026-12-07 00:00', ends: '2026-12-08 00:00', reason: '' });
+  // Quelques heures ce jour-là
+  assert.deepEqual(closureForm.safeParse(quickClosure({ jour: '2026-12-08', start_time: '12:00', end_time: '14:00' })).data, { starts: '2026-12-08 12:00', ends: '2026-12-08 14:00', reason: '' });
+  // Une période : début et fin donnés, le raccourci ne touche à rien
+  assert.deepEqual(closureForm.safeParse(quickClosure({ start_day: '2026-12-24', end_day: '2026-12-31' })).data?.ends, '2027-01-01 00:00');
+  assert.ok(!closureForm.safeParse(quickClosure({ jour: '2026-12-08', start_time: '14:00', end_time: '12:00' })).success);
+  // Libellés à l'heure de Bruxelles (hiver : UTC+1)
+  assert.equal(closureLabel(new Date('2026-12-06T23:00:00Z'), new Date('2026-12-07T23:00:00Z')), 'Journée du lundi 7 décembre');
+  assert.equal(closureLabel(new Date('2026-12-23T23:00:00Z'), new Date('2026-12-31T23:00:00Z')), 'Du jeudi 24 décembre au jeudi 31 décembre');
+  assert.equal(closureLabel(new Date('2026-12-08T11:00:00Z'), new Date('2026-12-08T13:00:00Z')), 'Mardi 8 décembre, de 12:00 à 14:00');
+});
 
 const err = (r: { success: boolean; error?: { issues: { message: string }[] } }) => (r.success ? null : r.error!.issues[0].message);
 

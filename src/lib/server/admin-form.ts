@@ -87,6 +87,23 @@ export const closureForm = z
   }))
   .refine((c) => c.starts < c.ends, 'La fin de la fermeture doit suivre son début.');
 
+// Bloc « Fermer le cabinet » : un seul champ jour (congé d'un jour, ou quelques heures ce jour-là) remplit début et fin
+export const quickClosure = (o: Record<string, FormDataEntryValue>) =>
+  typeof o.jour === 'string' && o.jour ? { ...o, start_day: o.jour, end_day: o.jour } : o;
+
+// Libellé d'une fermeture pour Souade, à l'heure de Bruxelles : « Journée du lundi 7 décembre », « Du … au … », « Lundi 7 décembre, de 12:00 à 14:00 »
+const BXL = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('fr-BE', { timeZone: 'Europe/Brussels', ...o });
+const jourLong = (d: Date) => BXL({ weekday: 'long', day: 'numeric', month: 'long' }).format(d);
+const heure = (d: Date) => BXL({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(d);
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+export function closureLabel(starts: Date, ends: Date): string {
+  const last = new Date(ends.getTime() - 1);
+  const wholeDays = heure(starts) === '00:00' && heure(ends) === '00:00';
+  const sameDay = jourLong(starts) === jourLong(last) && ends.getTime() - starts.getTime() < 86_400_000 * 2;
+  if (wholeDays) return sameDay ? `Journée du ${jourLong(starts)}` : `Du ${jourLong(starts)} au ${jourLong(last)}`;
+  return sameDay ? `${cap(jourLong(starts))}, de ${heure(starts)} à ${heure(ends)}` : `Du ${jourLong(starts)} ${heure(starts)} au ${jourLong(ends)} ${heure(ends)}`;
+}
+
 // Dates du code = jour de la réservation (ends_on inclus) ; aucune prestation cochée = toutes
 export const promoForm = z
   .object({
