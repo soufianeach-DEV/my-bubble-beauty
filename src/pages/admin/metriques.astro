@@ -3,11 +3,13 @@ export const prerender = false;
 // Métriques : chiffre d'affaires, rendez-vous, absences, annulations, nouvelles clientes, prestations les plus demandées
 import Admin from './_layout.astro';
 import { adminId } from '../../lib/server/admin.ts';
-import { metrics, toPeriod, delta, rate, PERIODS } from '../../lib/server/metrics.ts';
+import { metrics, publications, toPeriod, delta, rate, PERIODS } from '../../lib/server/metrics.ts';
 
 if (!adminId(Astro.locals)) return new Response(null, { status: 404 });
 const days = toPeriod(Astro.url.searchParams.get('periode'));
-const { now, before, top, months } = await metrics(days);
+const [{ now, before, top, months }, pubs] = await Promise.all([metrics(days), publications(days)]);
+const RESEAU: Record<string, string> = { instagram: 'Instagram', facebook: 'Facebook', tiktok: 'TikTok', whatsapp: 'WhatsApp', google: 'Google', youtube: 'YouTube', pinterest: 'Pinterest' };
+const semaine = new Intl.DateTimeFormat('fr-BE', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 
 const eur = new Intl.NumberFormat('fr-BE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
 const money = (cents: number) => eur.format(cents / 100);
@@ -66,6 +68,20 @@ const cards = [
 </table></div>
 </section>
 
+<section aria-labelledby="h-pubs">
+<div class="pubs-head">
+  <h2 id="h-pubs">Réservations par publication</h2>
+  <a class="btn btn--ghost" href="/admin/publications.csv" download>Exporter (CSV)</a>
+</div>
+<p class="note">Rendez-vous confirmés arrivés par le lien d'une publication, par semaine de réservation. Aucun cookie : le code de la publication suit la cliente dans l'adresse des pages.</p>
+{pubs.length === 0 ? <p>Aucune réservation venue d'une publication sur la période.</p> : (
+<div class="table-wrap"><table class="data-table">
+  <thead><tr><th scope="col">Semaine du</th><th scope="col">Réseau</th><th scope="col">Publication</th><th scope="col">Nombre</th></tr></thead>
+  <tbody>{pubs.map((p) => <tr><td>{semaine.format(new Date(`${p.semaine}T00:00:00Z`))}</td><td>{RESEAU[p.source] ?? p.source}</td><td>{p.contenu ?? '—'}</td><td>{p.n}</td></tr>)}</tbody>
+</table></div>
+)}
+</section>
+
 <section aria-labelledby="h-top">
 <h2 id="h-top">Prestations les plus demandées</h2>
 {top.length === 0 ? <p>Aucun rendez-vous honoré sur la période.</p> : (
@@ -91,6 +107,8 @@ const cards = [
   .kpi__hint{font-size:.8125rem;color:var(--text-soft)}
   section{margin:0 0 2.5rem}
   section h2{margin:0 0 1rem;font-size:1.5rem}
+  .pubs-head{display:flex;flex-wrap:wrap;gap:.75rem 1rem;align-items:center;justify-content:space-between;margin:0 0 .5rem}
+  .pubs-head h2{margin:0}
   .bar-cell{width:40%}
   .bar-cell meter{display:block;width:100%;height:.6rem}
   .bar-cell meter::-webkit-meter-optimum-value{background:#C89B8C}

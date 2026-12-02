@@ -58,5 +58,13 @@ export async function metrics(days: Period) {
 }
 
 // Variation en % par rapport à la période précédente ; null sans base de comparaison
+// Réservations par publication (Hook Board) : rendez-vous confirmés venus d'un lien de réseau, par semaine de réservation (lundi, Bruxelles).
+// days = null : tout l'historique, pour l'export
+export const publications = (days: number | null) =>
+  sql<{ semaine: string; source: string; contenu: string | null; n: number }[]>`
+    SELECT to_char(date_trunc('week', created_at AT TIME ZONE 'Europe/Brussels'), 'YYYY-MM-DD') AS semaine, source, contenu, count(*)::int AS n
+    FROM bookings WHERE source IS NOT NULL AND status = 'confirmed' ${days ? sql`AND created_at > now() - make_interval(days => ${days}::int)` : sql``}
+    GROUP BY 1, 2, 3 ORDER BY 1 DESC, 4 DESC, 2, 3`;
+
 export const delta = (cur: number, prev: number) => (prev > 0 ? Math.round(((cur - prev) / prev) * 100) : null);
 export const rate = (part: number, total: number) => (total > 0 ? Math.round((part / total) * 100) : null);

@@ -13,6 +13,7 @@ import { checkGift, GIFT_CODE } from './cadeaux.ts';
 import { cancelOfferedGift, offerGift } from './campagnes.ts';
 import { packageFor } from './forfaits.ts';
 import { isFree } from './slots.ts';
+import type { Origin } from './origine.ts';
 import { createCheckoutSession, expireSession, refund, retrieveSession, type CheckoutSession } from './stripe.ts';
 import { verifyWebhookSignature } from './stripe-signature.ts';
 
@@ -83,7 +84,7 @@ export type BookingResult =
   | { ok: false; error: BookingError; promo?: PromoProblem | 'blocked' };
 
 // POST /reserver. checkoutUrl non nul : rediriger en 303 vers Stripe ; nul : réservation déjà confirmée (sans acompte).
-export async function createBooking(input: { userId: number; serviceId: number; startsAt: Date; promoCode?: string | null; lang: Lang; ip?: string }): Promise<BookingResult> {
+export async function createBooking(input: { userId: number; serviceId: number; startsAt: Date; promoCode?: string | null; lang: Lang; ip?: string; origin?: Origin | null }): Promise<BookingResult> {
   const { userId, serviceId, startsAt, lang, ip } = input;
   const code = input.promoCode?.trim().toUpperCase() || null;
   if (!Number.isInteger(serviceId) || Number.isNaN(startsAt.getTime())) return { ok: false, error: 'unavailable' };
@@ -157,6 +158,8 @@ export async function createBooking(input: { userId: number; serviceId: number; 
   }
   expireAtStripe(stale);
   if (!r.ok) return r;
+  // Publication d'origine (Hook Board) : écrite après coup, une erreur ici ne fait jamais échouer la réservation
+  if (input.origin) await sql`UPDATE bookings SET source = ${input.origin.source}, contenu = ${input.origin.contenu} WHERE id = ${r.id}`.catch((e) => log('origin_failed', { booking_id: r.id, error: String(e) }));
   if (ip) hit('booking', ip);
   journal('booking_created', { actor: userId, client: userId, booking: r.id, details: { deposit: r.deposit, ...('pkg' in r ? { package: r.pkg } : {}) } });
   if (!r.deposit) {

@@ -273,3 +273,13 @@ if(cp){
     st.textContent=cp.dataset.reset;setTimeout(()=>location.reload(),900)});
 }
 })();
+
+/* Lien d'une publication (?utm_source=…&utm_content=…) : le code suit vers la réservation dans l'adresse des liens, sans cookie
+   ni stockage. Le serveur le filtre à nouveau (liste fermée de réseaux, identifiant court). */
+(()=>{
+  const p=new URLSearchParams(location.search),s=p.get('utm_source');if(!s)return;
+  const keep=new URLSearchParams({utm_source:s});const c=p.get('utm_content');if(c)keep.set('utm_content',c);
+  const tag=a=>{const u=new URL(a.getAttribute('href'),location.origin);if(u.origin!==location.origin||!/\/reserver$/.test(u.pathname))return;keep.forEach((v,k)=>u.searchParams.set(k,v));a.setAttribute('href',u.pathname+u.search+u.hash);};
+  const run=()=>document.querySelectorAll('a[href*="/reserver"]').forEach(tag);
+  run();document.addEventListener('DOMContentLoaded',run);setTimeout(run,1500);
+})();

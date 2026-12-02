@@ -12,6 +12,7 @@ import { euros, isDay, todayBrussels } from '../../lib/server/pricing.ts';
 import { bookingOpen, quote, type Quote } from '../../lib/server/quote.ts';
 import { bookableServices, slots, type Slot } from '../../lib/server/slots.ts';
 import { giftApplies, publicCampaign } from '../../lib/server/campagnes.ts';
+import { originQuery, readOrigin, type Origin } from '../../lib/server/origine.ts';
 import { setConsent } from '../../lib/server/rgpd.ts';
 import { COMPTE } from '../../data/i18n/compte.ts';
 
@@ -45,6 +46,9 @@ const open = services.length > 0 && (await bookingOpen());
 // Campagne en cours : mention « +1 » à l'étape 2 sur le soin offert seulement (une lecture qui échoue ne bloque pas la réservation)
 const campaign = open ? await publicCampaign().catch(() => null) : null;
 const pick = (id: number) => services.find((s) => s.id === id) ?? null;
+// Publication d'origine (?utm_source=&utm_content=) : recollée à chaque lien et formulaire du parcours, jusqu'à la confirmation
+let origin: Origin | null = readOrigin((k) => Astro.url.searchParams.get(k));
+let o = origin ? `${originQuery(origin)}&` : '';
 // Mêmes catégories et libellés que les filtres des tarifs du site
 const groups = t(lang).home.tarifs.filters
   .filter((f) => f.key !== 'all')
@@ -61,7 +65,7 @@ let preError = false;
     const soin = sp.get('soin') ?? '';
     const gids = (sp.get('groupe') ?? '').split(',').filter((g) => /^[a-z0-9-]{1,60}$/.test(g)).slice(0, 12);
     const hit = soin ? services.filter((s) => s.slug === soin) : services.filter((s) => gids.some((g) => s.slug.startsWith(`${g}-`)));
-    if (hit.length === 1) return Astro.redirect(`${base}?service=${hit[0].id}`);
+    if (hit.length === 1) return Astro.redirect(`${base}?${o}service=${hit[0].id}`);
     if (hit.length > 1) only = new Set(hit.map((s) => s.id));
     else preError = true;
   }
@@ -101,10 +105,12 @@ if (open && method === 'POST') {
   try {
     fields = Object.fromEntries(await Astro.request.formData());
   } catch {}
+  origin = readOrigin((k) => fields[k]) ?? origin;
+  o = origin ? `${originQuery(origin)}&` : '';
   const f = Post.safeParse(fields);
   // Sans compte, seul le choix d'un créneau passe : il mène au récapitulatif ; toute confirmation demande la connexion
   if (!user) {
-    const recap = f.success ? `${base}?service=${f.data.service}&debut=${encodeURIComponent(f.data.debut)}` : base;
+    const recap = f.success ? `${base}?${o}service=${f.data.service}&debut=${encodeURIComponent(f.data.debut)}` : base;
     return Astro.redirect(f.success && f.data.etape !== 'choisir' ? `/${folder}/compte/connexion?retour=${encodeURIComponent(recap)}` : recap, 303);
   }
   if (!f.success) error = L.err.invalid;
@@ -121,7 +127,7 @@ if (open && method === 'POST') {
     let fail: BookingError | null = null;
     let tryCode = etape === 'choisir' ? '' : code;
     if (etape === 'reserver' && cgv) {
-      const r = await createBooking({ userId: user.id, serviceId, startsAt, promoCode: code, lang, ip: Astro.locals.ip });
+      const r = await createBooking({ userId: user.id, serviceId, startsAt, promoCode: code, lang, ip: Astro.locals.ip, origin });
       if (r.ok) {
         if (f.data.sante) await setConsent(user.id, true, Astro.locals.ip, lang);
         return Astro.redirect(r.checkoutUrl ?? `/${folder}/compte?reservation=ok`, 303);
@@ -199,7 +205,7 @@ if (open && method === 'POST') {
 }
 const list: Slot[] = view === 2 && svc && !limit ? await slots(svc.id, day, user?.id ?? null) : [];
 // Récapitulatif sans compte : connexion ou inscription, puis retour à ce même récapitulatif
-const recapUrl = svc && at ? `${base}?service=${svc.id}&debut=${encodeURIComponent(at.toISOString())}` : base;
+const recapUrl = svc && at ? `${base}?${o}service=${svc.id}&debut=${encodeURIComponent(at.toISOString())}` : base;
 const retour = `?retour=${encodeURIComponent(recapUrl)}`;
 // Résumé en tête de page ; le message du code promo est aussi répété sous son champ
 const summary = error ?? promoMsg ?? (preError ? L.err.service : null);
@@ -223,12 +229,12 @@ const summary = error ?? promoMsg ?? (preError ? L.err.service : null);
 <section aria-labelledby="h-step">
 <p class="eyebrow">{L.step(1)}</p>
 <h2 id="h-step">{L.chooseService}</h2>
-{only && <p><a href={base}>{L.change}</a></p>}
+{only && <p><a href={o ? `${base}?${o.slice(0, -1)}` : base}>{L.change}</a></p>}
 {shown.map((g) => (
   <details class="group" open={shown.length === 1}>
   <summary><h3>{g.label}</h3><span class="count">{g.items.length}</span></summary>
   <ul class="prices">{g.items.map((s) => {
-    return <li><span class="name"><a href={`${base}?service=${s.id}`}>{s.name}</a><small>{L.minutes(s.duration_min)}</small></span><span class="dots" aria-hidden="true"></span><span class="amount">{euros(s.price_cents, lang)}</span></li>;
+    return <li><span class="name"><a href={`${base}?${o}service=${s.id}`}>{s.name}</a><small>{L.minutes(s.duration_min)}</small></span><span class="dots" aria-hidden="true"></span><span class="amount">{euros(s.price_cents, lang)}</span></li>;
   })}</ul>
   </details>
 ))}
@@ -239,20 +245,20 @@ const summary = error ?? promoMsg ?? (preError ? L.err.service : null);
 <section aria-labelledby="h-step">
 <p class="eyebrow">{L.step(2)}</p>
 <h2 id="h-step">{L.chooseDay}</h2>
-<p><strong>{svc.name}</strong>, {L.minutes(svc.duration_min)}, {euros(svc.price_cents, lang)}. {giftApplies(campaign, svc.slug) && <span class="plus">{L.plusOne}</span>}<a href={base}>{L.change}</a></p>
-<DayPicker lang={lang} day={day} today={today} lastDay={lastDay} label={L.day} href={(d) => `${base}?service=${svc.id}&jour=${d}`} />
+<p><strong>{svc.name}</strong>, {L.minutes(svc.duration_min)}, {euros(svc.price_cents, lang)}. {giftApplies(campaign, svc.slug) && <span class="plus">{L.plusOne}</span>}<a href={o ? `${base}?${o.slice(0, -1)}` : base}>{L.change}</a></p>
+<DayPicker lang={lang} day={day} today={today} lastDay={lastDay} label={L.day} href={(d) => `${base}?${o}service=${svc.id}&jour=${d}`} />
 <h3 id="h-slots">{L.slotsOf(dayLabel(day))}</h3>
 {list.length ? (
   <form method="post" action={base} aria-labelledby="h-slots">
   <input type="hidden" name="etape" value="choisir">
-  <input type="hidden" name="service" value={svc.id}>
+  <input type="hidden" name="service" value={svc.id}>{origin && <input type="hidden" name="utm_source" value={origin.source}>}{origin?.contenu && <input type="hidden" name="utm_content" value={origin.contenu}>}
   <ul class="slots">{list.map((s) => <li><button class="btn btn--ghost" type="submit" name="debut" value={s.at.toISOString()}>{s.label}</button></li>)}</ul>
   <p class="hint">{L.brussels}</p>
   </form>
 ) : !limit && <p class="notice">{L.noSlot}</p>}
 <nav class="actions days" aria-label={L.day}>
-{day > today && <a class="btn btn--ghost" href={`${base}?service=${svc.id}&jour=${addDays(day, -1)}`}>{L.prevDay}</a>}
-{day < lastDay && <a class="btn btn--ghost" href={`${base}?service=${svc.id}&jour=${addDays(day, 1)}`}>{L.nextDay}</a>}
+{day > today && <a class="btn btn--ghost" href={`${base}?${o}service=${svc.id}&jour=${addDays(day, -1)}`}>{L.prevDay}</a>}
+{day < lastDay && <a class="btn btn--ghost" href={`${base}?${o}service=${svc.id}&jour=${addDays(day, 1)}`}>{L.nextDay}</a>}
 </nav>
 </section>
 )}
@@ -276,7 +282,7 @@ const summary = error ?? promoMsg ?? (preError ? L.err.service : null);
 <a class="btn btn--ghost" href={`/${folder}/compte/connexion${retour}`}>{L.account.login}</a>
 </div>
 </div>
-<p class="other"><a href={`${base}?service=${svc.id}&jour=${day}`}>{L.otherTime}</a></p>
+<p class="other"><a href={`${base}?${o}service=${svc.id}&jour=${day}`}>{L.otherTime}</a></p>
 </section>
 )}
 
@@ -296,7 +302,7 @@ const summary = error ?? promoMsg ?? (preError ? L.err.service : null);
 <dt>{L.rest}</dt><dd>{euros(q.final_cents - q.deposit_cents, lang)}</dd>
 </dl>
 <form class="form" method="post" action={base}>
-<input type="hidden" name="service" value={svc.id}>
+<input type="hidden" name="service" value={svc.id}>{origin && <input type="hidden" name="utm_source" value={origin.source}>}{origin?.contenu && <input type="hidden" name="utm_content" value={origin.contenu}>}
 <input type="hidden" name="debut" value={at.toISOString()}>
 {q.packageLeft === null && <div class="field">
 <label for="code">{L.code}</label>
@@ -319,7 +325,7 @@ const summary = error ?? promoMsg ?? (preError ? L.err.service : null);
 <p class="hint">{L.cancelRule}{q.deposit_cents > 0 && ` ${L.payNote}`}</p>
 <button class="btn btn--solid pay" type="submit" name="etape" value="reserver">{q.deposit_cents ? L.pay(q.deposit_cents) : L.confirm}</button>
 </form>
-<p class="other"><a href={`${base}?service=${svc.id}&jour=${day}`}>{L.otherTime}</a></p>
+<p class="other"><a href={`${base}?${o}service=${svc.id}&jour=${day}`}>{L.otherTime}</a></p>
 </section>
 )}
 </article></div>
