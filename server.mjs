@@ -49,6 +49,8 @@ const REDIRECTS = new Map([
   ...['fr', 'nl', 'eng'].map((l) => [`/${l}/subPages/cire.html`, `/${l}/subPages/epilation-cire.html`]),
   // SOS Pureté retirée de la carte (8bac70c) : même traitement
   ...['fr', 'nl', 'eng'].map((l) => [`/${l}/subPages/sos.html`, `/${l}/index.html#package`]),
+  // Épilation laser renommée « épilation définitive » (09/12/2026) : l'ancienne fiche mène à la nouvelle
+  ...['fr', 'nl', 'eng'].map((l) => [`/${l}/subPages/laserepilation.html`, `/${l}/subPages/epilation-definitive.html`]),
 ]);
 // Pages v1 d'actes exclus, sans équivalent (HIFU, Plasma Pen) : 410 pour que Google les retire de l'index
 const GONE = new Set(['hifu', 'plasma'].flatMap((p) => ['fr', 'nl', 'eng'].map((l) => `/${l}/subPages/${p}.html`)));

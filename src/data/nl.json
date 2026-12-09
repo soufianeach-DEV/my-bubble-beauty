@@ -799,8 +799,8 @@
     {
      "id": "laser-visage",
      "cat": "epilation",
-     "title": "Laserontharing - Gezicht",
-     "href": "laserepilation",
+     "title": "Definitieve ontharing - Gezicht",
+     "href": "epilation-definitive",
      "intro": "Een zachtere huid, met minder haargroei na elke sessie.",
      "items": [
       {
@@ -850,8 +850,8 @@
     {
      "id": "laser-haut-du-corps",
      "cat": "epilation",
-     "title": "Laserontharing - Bovenlichaam",
-     "href": "laserepilation",
+     "title": "Definitieve ontharing - Bovenlichaam",
+     "href": "epilation-definitive",
      "items": [
       {
        "name": "Oksels",
@@ -906,8 +906,8 @@
     {
      "id": "laser-maillot",
      "cat": "epilation",
-     "title": "Laserontharing - Bikinilijn",
-     "href": "laserepilation",
+     "title": "Definitieve ontharing - Bikinilijn",
+     "href": "epilation-definitive",
      "items": [
       {
        "name": "Klassieke bikinilijn",
@@ -944,8 +944,8 @@
     {
      "id": "laser-jambes",
      "cat": "epilation",
-     "title": "Laserontharing - Benen",
-     "href": "laserepilation",
+     "title": "Definitieve ontharing - Benen",
+     "href": "epilation-definitive",
      "items": [
       {
        "name": "Dijen",
@@ -976,8 +976,8 @@
     {
      "id": "laser-dos-torse",
      "cat": "epilation",
-     "title": "Laserontharing - Rug en borst",
-     "href": "laserepilation",
+     "title": "Definitieve ontharing - Rug en borst",
+     "href": "epilation-definitive",
      "items": [
       {
        "name": "Onderrug",
@@ -1640,11 +1640,11 @@
     }
    ]
   },
-  "laserepilation": {
-   "title": "Laserontharing",
-   "metaTitle": "Laserontharing in Dilbeek, zachte huid - My Bubble Beauty",
-   "description": "Laserontharing vermindert de haargroei blijvend, sessie na sessie, voor een zachtere huid. Werking, doelen van de behandeling en tarieven per zone.",
-   "articleHtml": "<p>Laserontharing is een techniek die de haargroei blijvend vermindert met geconcentreerd licht dat de melanine in het haar viseert.</p><p>De lichtenergie wordt opgenomen door de haarzakjes en omgezet in warmte, waardoor de structuren die voor de hergroei zorgen, worden vernietigd of beschadigd.</p><p>Sessie na sessie vermindert de haargroei geleidelijk: de haartjes worden doorgaans minder talrijk, fijner en minder zichtbaar.</p><p>De behandeling vraagt meerdere sessies, omdat de laser vooral werkt op haartjes in de groeifase.</p><h2>De doelen van de behandeling</h2><ul><li>De haargroei blijvend verminderen.</li><li>De haardichtheid verlagen.</li><li>De hergroei vertragen.</li><li>Een zachtere huid krijgen.</li><li>Ingegroeide haartjes en irritaties door scheren beperken.</li><li>Minder last van klassieke ontharing.</li></ul><h2>Waarom kiezen voor laser</h2><p>De laser vermindert de haargroei op lange termijn. De huid blijft langer zacht dan na scheren of waxen.</p><p>Elke behandeling wordt afgestemd op je huid en je haar. Na elke sessie groeien de haartjes minder terug en zijn er minder irritaties.</p><p>Vóór de behandeling overlopen we samen met u mogelijke contra-indicaties, zoals zwangerschap, een lopende medische behandeling of een beschadigde huid.</p>",
+  "epilation-definitive": {
+   "title": "Definitieve ontharing",
+   "metaTitle": "Definitieve ontharing in Dilbeek, zachte huid - My Bubble Beauty",
+   "description": "Definitieve ontharing vermindert de haargroei blijvend, sessie na sessie, voor een zachtere huid. Werking, doelen van de behandeling en tarieven per zone.",
+   "articleHtml": "<p>Definitieve ontharing is een techniek die de haargroei blijvend vermindert met geconcentreerd licht dat de melanine in het haar viseert.</p><p>De lichtenergie wordt opgenomen door de haarzakjes en omgezet in warmte, waardoor de structuren die voor de hergroei zorgen, worden vernietigd of beschadigd.</p><p>Sessie na sessie vermindert de haargroei geleidelijk: de haartjes worden doorgaans minder talrijk, fijner en minder zichtbaar.</p><p>De behandeling vraagt meerdere sessies, omdat de laser vooral werkt op haartjes in de groeifase.</p><h2>De doelen van de behandeling</h2><ul><li>De haargroei blijvend verminderen.</li><li>De haardichtheid verlagen.</li><li>De hergroei vertragen.</li><li>Een zachtere huid krijgen.</li><li>Ingegroeide haartjes en irritaties door scheren beperken.</li><li>Minder last van klassieke ontharing.</li></ul><h2>Waarom kiezen voor laser</h2><p>De laser vermindert de haargroei op lange termijn. De huid blijft langer zacht dan na scheren of waxen.</p><p>Elke behandeling wordt afgestemd op je huid en je haar. Na elke sessie groeien de haartjes minder terug en zijn er minder irritaties.</p><p>Vóór de behandeling overlopen we samen met u mogelijke contra-indicaties, zoals zwangerschap, een lopende medische behandeling of een beschadigde huid.</p>",
    "priceTitle": "Tarieven",
    "prices": [
     {

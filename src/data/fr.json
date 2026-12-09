@@ -799,8 +799,8 @@
     {
      "id": "laser-visage",
      "cat": "epilation",
-     "title": "Épilation laser - Visage",
-     "href": "laserepilation",
+     "title": "Épilation définitive - Visage",
+     "href": "epilation-definitive",
      "intro": "Une peau plus douce, avec moins de poils au fil des séances.",
      "items": [
       {
@@ -850,8 +850,8 @@
     {
      "id": "laser-haut-du-corps",
      "cat": "epilation",
-     "title": "Épilation laser - Haut du corps",
-     "href": "laserepilation",
+     "title": "Épilation définitive - Haut du corps",
+     "href": "epilation-definitive",
      "items": [
       {
        "name": "Aisselles",
@@ -906,8 +906,8 @@
     {
      "id": "laser-maillot",
      "cat": "epilation",
-     "title": "Épilation laser - Maillot",
-     "href": "laserepilation",
+     "title": "Épilation définitive - Maillot",
+     "href": "epilation-definitive",
      "items": [
       {
        "name": "Bikini classique",
@@ -944,8 +944,8 @@
     {
      "id": "laser-jambes",
      "cat": "epilation",
-     "title": "Épilation laser - Jambes",
-     "href": "laserepilation",
+     "title": "Épilation définitive - Jambes",
+     "href": "epilation-definitive",
      "items": [
       {
        "name": "Cuisses",
@@ -976,8 +976,8 @@
     {
      "id": "laser-dos-torse",
      "cat": "epilation",
-     "title": "Épilation laser - Dos et torse",
-     "href": "laserepilation",
+     "title": "Épilation définitive - Dos et torse",
+     "href": "epilation-definitive",
      "items": [
       {
        "name": "Bas du dos",
@@ -1640,11 +1640,11 @@
     }
    ]
   },
-  "laserepilation": {
-   "title": "L'épilation laser",
-   "metaTitle": "Épilation laser à Dilbeek, peau douce - My Bubble Beauty",
-   "description": "L'épilation laser réduit durablement la pilosité, séance après séance, pour une peau plus douce. Fonctionnement, objectifs du soin et tarifs par zone.",
-   "articleHtml": "<p>L'épilation laser est une technique qui permet de réduire durablement la pilosité grâce à une lumière concentrée qui cible la mélanine présente dans le poil.</p><p>L'énergie lumineuse est absorbée par le follicule pileux et transformée en chaleur, ce qui permet de détruire ou d'endommager les structures responsables de la repousse.</p><p>Au fil des séances, la pilosité diminue progressivement : les poils deviennent généralement moins nombreux, plus fins et moins visibles.</p><p>Le traitement nécessite plusieurs séances, car le laser est particulièrement efficace sur les poils en phase de croissance.</p><h2>Les objectifs du soin</h2><ul><li>Réduire durablement la pilosité.</li><li>Diminuer la densité des poils.</li><li>Ralentir la repousse.</li><li>Obtenir une peau plus douce.</li><li>Limiter les poils incarnés et les irritations liées au rasage.</li><li>Réduire les contraintes de l'épilation traditionnelle.</li></ul><h2>Pourquoi choisir le laser</h2><p>Le laser réduit la pilosité sur la durée. La peau reste douce plus longtemps qu'avec le rasage ou la cire.</p><p>Chaque traitement est adapté à votre peau et à vos poils. Au fil des séances, la repousse diminue et les irritations aussi.</p><p>Avant le soin, nous vérifions avec vous les contre-indications éventuelles, par exemple une grossesse, un traitement médical en cours ou une peau lésée.</p>",
+  "epilation-definitive": {
+   "title": "L'épilation définitive au laser",
+   "metaTitle": "Épilation définitive à Dilbeek, peau douce - My Bubble Beauty",
+   "description": "L'épilation définitive au laser réduit durablement la pilosité, séance après séance, pour une peau plus douce. Fonctionnement, objectifs du soin et tarifs par zone.",
+   "articleHtml": "<p>L'épilation définitive au laser est une technique qui permet de réduire durablement la pilosité grâce à une lumière concentrée qui cible la mélanine présente dans le poil.</p><p>L'énergie lumineuse est absorbée par le follicule pileux et transformée en chaleur, ce qui permet de détruire ou d'endommager les structures responsables de la repousse.</p><p>Au fil des séances, la pilosité diminue progressivement : les poils deviennent généralement moins nombreux, plus fins et moins visibles.</p><p>Le traitement nécessite plusieurs séances, car le laser est particulièrement efficace sur les poils en phase de croissance.</p><h2>Les objectifs du soin</h2><ul><li>Réduire durablement la pilosité.</li><li>Diminuer la densité des poils.</li><li>Ralentir la repousse.</li><li>Obtenir une peau plus douce.</li><li>Limiter les poils incarnés et les irritations liées au rasage.</li><li>Réduire les contraintes de l'épilation traditionnelle.</li></ul><h2>Pourquoi choisir le laser</h2><p>Le laser réduit la pilosité sur la durée. La peau reste douce plus longtemps qu'avec le rasage ou la cire.</p><p>Chaque traitement est adapté à votre peau et à vos poils. Au fil des séances, la repousse diminue et les irritations aussi.</p><p>Avant le soin, nous vérifions avec vous les contre-indications éventuelles, par exemple une grossesse, un traitement médical en cours ou une peau lésée.</p>",
    "priceTitle": "Tarifs",
    "prices": [
     {

@@ -799,8 +799,8 @@
     {
      "id": "laser-visage",
      "cat": "epilation",
-     "title": "Laser hair removal - Face",
-     "href": "laserepilation",
+     "title": "Permanent hair removal - Face",
+     "href": "epilation-definitive",
      "intro": "Smoother skin, with less hair after each session.",
      "items": [
       {
@@ -850,8 +850,8 @@
     {
      "id": "laser-haut-du-corps",
      "cat": "epilation",
-     "title": "Laser hair removal - Upper body",
-     "href": "laserepilation",
+     "title": "Permanent hair removal - Upper body",
+     "href": "epilation-definitive",
      "items": [
       {
        "name": "Underarms",
@@ -906,8 +906,8 @@
     {
      "id": "laser-maillot",
      "cat": "epilation",
-     "title": "Laser hair removal - Bikini area",
-     "href": "laserepilation",
+     "title": "Permanent hair removal - Bikini area",
+     "href": "epilation-definitive",
      "items": [
       {
        "name": "Classic bikini",
@@ -944,8 +944,8 @@
     {
      "id": "laser-jambes",
      "cat": "epilation",
-     "title": "Laser hair removal - Legs",
-     "href": "laserepilation",
+     "title": "Permanent hair removal - Legs",
+     "href": "epilation-definitive",
      "items": [
       {
        "name": "Thighs",
@@ -976,8 +976,8 @@
     {
      "id": "laser-dos-torse",
      "cat": "epilation",
-     "title": "Laser hair removal - Back and chest",
-     "href": "laserepilation",
+     "title": "Permanent hair removal - Back and chest",
+     "href": "epilation-definitive",
      "items": [
       {
        "name": "Lower back",
@@ -1640,11 +1640,11 @@
     }
    ]
   },
-  "laserepilation": {
-   "title": "Laser hair removal",
-   "metaTitle": "Laser hair removal in Dilbeek - My Bubble Beauty",
-   "description": "Laser hair removal reduces hair growth over the long term, session after session, for smoother skin. How it works, treatment goals and prices by area.",
-   "articleHtml": "<p>Laser hair removal is a technique that reduces hair growth over the long term, using concentrated light that targets the melanin in the hair.</p><p>The light energy is absorbed by the hair follicle and turned into heat, which destroys or damages the structures responsible for regrowth.</p><p>Session after session, hair growth gradually decreases: hairs usually become fewer, finer and less visible.</p><p>The treatment requires several sessions, as the laser works best on hairs in their growth phase.</p><h2>Treatment goals</h2><ul><li>Reduce hair growth over the long term.</li><li>Lower hair density.</li><li>Slow down regrowth.</li><li>Get smoother skin.</li><li>Limit ingrown hairs and shaving irritation.</li><li>Ease the hassle of traditional hair removal.</li></ul><h2>Why choose laser</h2><p>Laser reduces hair growth over the long term. Your skin stays smooth longer than after shaving or waxing.</p><p>Each treatment is tailored to your skin and hair. Session by session, regrowth decreases and so does irritation.</p><p>Before the treatment, we check with you for any contraindications, such as pregnancy, ongoing medical treatment or damaged skin.</p>",
+  "epilation-definitive": {
+   "title": "Permanent hair removal",
+   "metaTitle": "Permanent hair removal in Dilbeek - My Bubble Beauty",
+   "description": "Permanent hair removal reduces hair growth over the long term, session after session, for smoother skin. How it works, treatment goals and prices by area.",
+   "articleHtml": "<p>Permanent hair removal is a technique that reduces hair growth over the long term, using concentrated light that targets the melanin in the hair.</p><p>The light energy is absorbed by the hair follicle and turned into heat, which destroys or damages the structures responsible for regrowth.</p><p>Session after session, hair growth gradually decreases: hairs usually become fewer, finer and less visible.</p><p>The treatment requires several sessions, as the laser works best on hairs in their growth phase.</p><h2>Treatment goals</h2><ul><li>Reduce hair growth over the long term.</li><li>Lower hair density.</li><li>Slow down regrowth.</li><li>Get smoother skin.</li><li>Limit ingrown hairs and shaving irritation.</li><li>Ease the hassle of traditional hair removal.</li></ul><h2>Why choose laser</h2><p>Laser reduces hair growth over the long term. Your skin stays smooth longer than after shaving or waxing.</p><p>Each treatment is tailored to your skin and hair. Session by session, regrowth decreases and so does irritation.</p><p>Before the treatment, we check with you for any contraindications, such as pregnancy, ongoing medical treatment or damaged skin.</p>",
    "priceTitle": "Prices",
    "prices": [
     {
