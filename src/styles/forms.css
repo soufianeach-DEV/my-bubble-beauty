@@ -42,7 +42,7 @@ fieldset.field{border:0;padding:0;margin:0}
 /* Connexion / inscription : une seule carte et une lame oblique (avatar de Souade + marque). Lame à droite à la connexion,
    à gauche à l'inscription. Au clic (auth-swap.js), elle s'étire sur toute la carte ; la page suivante la reprend là
    (transition de vue entre documents) et la pose de l'autre côté. La lame ne tourne jamais, elle traverse. */
-.auth{--blade:46%;--slant:14%;container-type:inline-size;position:relative;display:grid;grid-template-columns:minmax(0,1fr) var(--blade);max-width:1040px;min-height:min(640px,80vh);margin-inline:auto;border:1px solid var(--line-soft);border-radius:var(--radius);overflow:hidden;background:var(--surface);box-shadow:0 30px 70px -45px rgb(94 31 41 / .45)}
+.auth{--blade:46%;--slant:14%;container-type:inline-size;position:relative;display:grid;grid-template-columns:minmax(0,1fr) var(--blade);max-width:1040px;min-height:min(640px,80vh);margin-inline:auto;border-radius:var(--radius);overflow:hidden}
 .legal .auth article{max-width:none;margin:0;border:0;border-radius:0;background:none;align-self:center}
 /* Connexion et inscription sur ordinateur : la carte remplit la fenêtre sous l'en-tête, quelle que soit sa largeur, avec la même
    hauteur et la même place sur les deux pages (rien ne bouge au passage de l'une à l'autre). Le contenu en trop défile dans la carte. */
