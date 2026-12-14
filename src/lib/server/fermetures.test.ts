@@ -45,6 +45,11 @@ test('fermeture : créneaux retirés, rendez-vous existants signalés sans annul
     assert.ok(!partiel.includes('12:00') && !partiel.includes('13:00'), 'plus de créneau entre 12:00 et 14:00');
     assert.ok(partiel.includes('10:00'), 'le matin reste ouvert');
 
+    // Formulaire guidé : l'après-midi seulement, dès 13:00
+    await close({ start_day: day, end_day: day, quand: 'aprem' });
+    const aprem = await heures();
+    assert.ok(!aprem.includes('15:00') && aprem.includes('10:00'), 'après-midi fermé, matin ouvert');
+
     // Un rendez-vous déjà pris à 15:00, puis la journée entière fermée : il est signalé, pas annulé
     const [{ at }] = await sql`SELECT (${day}::text || ' 15:00')::timestamp AT TIME ZONE 'Europe/Brussels' AS at`;
     const [b] = await sql`INSERT INTO bookings (user_id, service_id, starts_at, ends_at, status, price_cents)
@@ -56,12 +61,10 @@ test('fermeture : créneaux retirés, rendez-vous existants signalés sans annul
     const [still] = await sql`SELECT status FROM bookings WHERE id = ${b.id}`;
     assert.equal(still.status, 'confirmed', 'jamais annulé automatiquement');
 
-    // Supprimer les fermetures : les créneaux libres reviennent
-    for (const id of closures.splice(0)) {
-      const f = new FormData();
-      f.set('id', String(id));
-      assert.ok((await deleteClosure(Number(u.id), f)).ok);
-    }
+    // Supprimer les fermetures d'un seul bouton (bloc regroupé) : les créneaux libres reviennent
+    const f = new FormData();
+    for (const id of closures.splice(0)) f.append('id', String(id));
+    assert.ok((await deleteClosure(Number(u.id), f)).ok);
     assert.ok((await heures()).includes('10:00'), 'après suppression : le matin est de nouveau proposé');
   } finally {
     if (closures.length) await sql`DELETE FROM closures WHERE id = ANY(${closures})`;

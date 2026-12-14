@@ -91,6 +91,30 @@ export const closureForm = z
 export const quickClosure = (o: Record<string, FormDataEntryValue>) =>
   typeof o.jour === 'string' && o.jour ? { ...o, start_day: o.jour, end_day: o.jour } : o;
 
+// Formulaire guidé : du … au …, puis toute la journée, le matin, l'après-midi ou de … à …
+// Journées entières = une seule fermeture ; sinon une par jour, pour laisser les autres moments ouverts
+export const MIDI = '13:00';
+type Closure = { starts: string; ends: string; reason: string };
+export function closurePlan(o: Record<string, FormDataEntryValue>): { ok: true; list: Closure[] } | { ok: false; error: string } {
+  const f = { ...quickClosure(o) } as Record<string, string>;
+  f.end_day ||= f.start_day; // « Au » laissé vide : un seul jour
+  const quand = f.quand || (f.start_time || f.end_time ? 'heures' : 'jour');
+  const times = quand === 'matin' ? ['', MIDI] : quand === 'aprem' ? [MIDI, ''] : quand === 'heures' ? [f.start_time ?? '', f.end_time ?? ''] : null;
+  if (quand === 'heures' && (!times?.[0] || !times[1])) return { ok: false, error: "Indiquez l'heure de début et l'heure de fin." };
+  const whole = closureForm.safeParse({ ...f, start_time: '', end_time: '' });
+  if (!whole.success) return { ok: false, error: whole.error.issues[0].message };
+  if (!times) return { ok: true, list: [whole.data] };
+  const list: Closure[] = [];
+  for (let d = f.start_day; d <= f.end_day; d = addDays(d, 1)) {
+    if (list.length === 62) return { ok: false, error: 'Période trop longue : 62 jours au plus pour une partie de journée.' };
+    const p = closureForm.safeParse({ ...f, start_day: d, end_day: d, start_time: times[0], end_time: times[1] });
+    if (!p.success) return { ok: false, error: p.error.issues[0].message };
+    list.push(p.data);
+  }
+  return { ok: true, list };
+}
+export const idsForm = z.object({ ids: z.array(id, { error: 'Identifiant invalide.' }).min(1, 'Identifiant invalide.').max(500, 'Identifiant invalide.') });
+
 // Libellé d'une fermeture pour Souade, à l'heure de Bruxelles : « Journée du lundi 7 décembre », « Du … au … », « Lundi 7 décembre, de 12:00 à 14:00 »
 const BXL = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('fr-BE', { timeZone: 'Europe/Brussels', ...o });
 const jourLong = (d: Date) => BXL({ weekday: 'long', day: 'numeric', month: 'long' }).format(d);
@@ -101,7 +125,25 @@ export function closureLabel(starts: Date, ends: Date): string {
   const wholeDays = heure(starts) === '00:00' && heure(ends) === '00:00';
   const sameDay = jourLong(starts) === jourLong(last) && ends.getTime() - starts.getTime() < 86_400_000 * 2;
   if (wholeDays) return sameDay ? `Journée du ${jourLong(starts)}` : `Du ${jourLong(starts)} au ${jourLong(last)}`;
-  return sameDay ? `${cap(jourLong(starts))}, de ${heure(starts)} à ${heure(ends)}` : `Du ${jourLong(starts)} ${heure(starts)} au ${jourLong(ends)} ${heure(ends)}`;
+  return sameDay ? `${cap(jourLong(starts))}, ${moment(starts, ends)}` : `Du ${jourLong(starts)} ${heure(starts)} au ${jourLong(ends)} ${heure(ends)}`;
+}
+const moment = (s: Date, e: Date) =>
+  heure(s) === '00:00' ? `le matin, jusqu'à ${heure(e)}` : heure(e) === '00:00' ? `l'après-midi, dès ${heure(s)}` : `de ${heure(s)} à ${heure(e)}`;
+
+// Liste « Fermetures à venir » : les mêmes heures sur des jours qui se suivent, avec le même motif, forment un seul bloc
+type Row = { id: number; starts_at: Date; ends_at: Date; reason: string };
+const partiel = (c: Row) => c.ends_at.getTime() - c.starts_at.getTime() < 86_400_000 && !(heure(c.starts_at) === '00:00' && heure(c.ends_at) === '00:00');
+export function closureGroups(rows: Row[]) {
+  const groups: { ids: number[]; label: string; reason: string; first: Row; last: Row }[] = [];
+  for (const c of rows) {
+    const g = groups.at(-1);
+    const suite = g && partiel(c) && partiel(g.last) && c.reason === g.reason && heure(c.starts_at) === heure(g.last.starts_at)
+      && heure(c.ends_at) === heure(g.last.ends_at) && jourLong(c.starts_at) === jourLong(new Date(g.last.starts_at.getTime() + 86_400_000));
+    if (suite) { g.ids.push(c.id); g.last = c; } else groups.push({ ids: [c.id], label: '', reason: c.reason, first: c, last: c });
+  }
+  for (const g of groups) g.label = g.ids.length === 1 ? closureLabel(g.first.starts_at, g.first.ends_at)
+    : `Du ${jourLong(g.first.starts_at)} au ${jourLong(g.last.starts_at)}, ${moment(g.first.starts_at, g.first.ends_at)}`;
+  return groups;
 }
 
 // Dates du code = jour de la réservation (ends_on inclus) ; aucune prestation cochée = toutes

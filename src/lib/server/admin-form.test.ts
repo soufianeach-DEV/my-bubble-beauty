@@ -1,6 +1,43 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addDays, agendaForm, centsInput, closureForm, closureLabel, hoursForm, monday, newBookingForm, promoForm, quickClosure, serviceForm, toCents, totpForm, bulkServiceForm } from './admin-form.ts';
+import { addDays, agendaForm, centsInput, closureForm, closureGroups, closureLabel, closurePlan, hoursForm, monday, newBookingForm, promoForm, quickClosure, serviceForm, toCents, totpForm, bulkServiceForm } from './admin-form.ts';
+
+test('formulaire guidé : du … au …, journée, matin, après-midi, de … à …', () => {
+  const plan = (o: Record<string, string>) => { const r = closurePlan(o); return r.ok ? r.list.map((c) => `${c.starts}>${c.ends}`) : r.error; };
+  // Toute la journée : une seule fermeture, « Au » vide = un jour
+  assert.deepEqual(plan({ start_day: '2026-12-22', end_day: '2026-12-24', quand: 'jour' }), ['2026-12-22 00:00>2026-12-25 00:00']);
+  assert.deepEqual(plan({ start_day: '2026-12-22', quand: 'jour' }), ['2026-12-22 00:00>2026-12-23 00:00']);
+  // Une partie de journée sur plusieurs jours : une fermeture par jour, les nuits restent hors fermeture
+  assert.deepEqual(plan({ start_day: '2026-12-22', end_day: '2026-12-23', quand: 'aprem' }), ['2026-12-22 13:00>2026-12-23 00:00', '2026-12-23 13:00>2026-12-24 00:00']);
+  assert.deepEqual(plan({ start_day: '2026-12-22', quand: 'matin' }), ['2026-12-22 00:00>2026-12-22 13:00']);
+  assert.deepEqual(plan({ start_day: '2026-12-22', end_day: '2026-12-23', quand: 'heures', start_time: '12:00', end_time: '14:00' }), ['2026-12-22 12:00>2026-12-22 14:00', '2026-12-23 12:00>2026-12-23 14:00']);
+  // Anciens formulaires (agenda, boutons « Fermer aujourd'hui ») : sans « quand »
+  assert.deepEqual(plan({ jour: '2026-12-22' }), ['2026-12-22 00:00>2026-12-23 00:00']);
+  assert.deepEqual(plan({ jour: '2026-12-22', start_time: '12:00', end_time: '14:00' }), ['2026-12-22 12:00>2026-12-22 14:00']);
+  // Refus
+  assert.equal(plan({ start_day: '2026-12-22', quand: 'heures', start_time: '12:00' }), "Indiquez l'heure de début et l'heure de fin.");
+  assert.equal(plan({ start_day: '2026-12-24', end_day: '2026-12-22', quand: 'jour' }), 'La fin de la fermeture doit suivre son début.');
+  assert.match(String(plan({ start_day: '2026-01-01', end_day: '2026-12-31', quand: 'matin' })), /trop longue/);
+});
+
+test('fermetures à venir : mêmes heures sur des jours qui se suivent = un seul bloc', () => {
+  // Hiver : Bruxelles = UTC+1
+  const row = (id: number, s: string, e: string, reason = '') => ({ id, starts_at: new Date(s), ends_at: new Date(e), reason });
+  const g = closureGroups([
+    row(1, '2026-12-22T12:00:00Z', '2026-12-22T23:00:00Z', 'Fêtes'),
+    row(2, '2026-12-23T12:00:00Z', '2026-12-23T23:00:00Z', 'Fêtes'),
+    row(3, '2026-12-24T12:00:00Z', '2026-12-24T23:00:00Z', 'Fêtes'),
+    row(4, '2026-12-28T23:00:00Z', '2026-12-29T23:00:00Z'),
+    row(5, '2026-12-29T23:00:00Z', '2026-12-30T23:00:00Z'),
+    row(6, '2027-01-05T11:00:00Z', '2027-01-05T13:00:00Z', 'Dentiste'),
+  ]);
+  assert.deepEqual(g.map((x) => [x.ids, x.label]), [
+    [[1, 2, 3], "Du mardi 22 décembre au jeudi 24 décembre, l'après-midi, dès 13:00"],
+    [[4], 'Journée du mardi 29 décembre'],
+    [[5], 'Journée du mercredi 30 décembre'],
+    [[6], 'Mardi 5 janvier, de 12:00 à 14:00'],
+  ]);
+});
 
 test('fermer le cabinet : un jour, quelques heures, une période, et leur libellé', () => {
   // Un jour de congé : un seul champ jour, journée entière

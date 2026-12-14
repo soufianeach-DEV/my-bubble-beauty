@@ -5,7 +5,7 @@ export const prerender = false;
 import Admin from './_layout.astro';
 import { addClosure, addHours, adminId, closureConflicts, staffId, deleteClosure, deleteHours, fmtDateTime, listClosures, listHours, readForm } from '../../lib/server/admin.ts';
 import { todayBrussels } from '../../lib/server/pricing.ts';
-import { addDays, closureLabel } from '../../lib/server/admin-form.ts';
+import { addDays, closureGroups, MIDI } from '../../lib/server/admin-form.ts';
 import { EXTRA } from '../../lib/site';
 
 const me = staffId(Astro.locals);
@@ -33,8 +33,11 @@ const [hours, closures, conflicts] = await Promise.all([listHours(), listClosure
 const days = EXTRA.fr.days.map((label, i) => ({ label, ranges: hours.filter((h) => h.weekday === i + 1) }));
 const today = todayBrussels();
 const tomorrow = addDays(today, 1);
-// Formulaire refusé : on rouvre le bon onglet avec la saisie
-const mode = v.action === 'add-closure' ? v.mode ?? 'jour' : 'jour';
+const groups = closureGroups(closures);
+// Fermeture refusée : la saisie revient, sinon journée entière à partir d'aujourd'hui
+const f: Record<string, string> = v.action === 'add-closure' ? v : {};
+const quand = f.quand ?? 'jour';
+const QUAND = [['jour', 'Toute la journée'], ['matin', `Le matin (jusqu'à ${MIDI})`], ['aprem', `L'après-midi (dès ${MIDI})`], ['heures', 'De … à …']];
 ---
 <Admin title="Horaires et fermetures">
 {done && <p class="notice" role="status">{done}</p>}
@@ -53,49 +56,31 @@ const mode = v.action === 'add-closure' ? v.mode ?? 'jour' : 'jour';
   <form method="post"><input type="hidden" name="action" value="add-closure"><input type="hidden" name="jour" value={today}><button class="btn btn--solid gros" type="submit">Fermer aujourd'hui</button></form>
   <form method="post"><input type="hidden" name="action" value="add-closure"><input type="hidden" name="jour" value={tomorrow}><button class="btn btn--ghost gros" type="submit">Fermer demain</button></form>
 </div>
-<div class="choix">
-  <details class="carte" open={mode === 'jour'}>
-    <summary>Un jour de congé</summary>
-    <form class="form" method="post">
-      <input type="hidden" name="action" value="add-closure"><input type="hidden" name="mode" value="jour">
-      <div class="field"><label for="f-jour">Quel jour ?</label><input id="f-jour" name="jour" type="date" required min={today} value={mode === 'jour' ? v.jour : undefined}></div>
-      <div class="field"><label for="f-jour-motif">Motif (facultatif, jamais montré aux clientes)</label><input id="f-jour-motif" name="reason" maxlength="200" placeholder="Congé, formation…" value={mode === 'jour' ? v.reason : undefined}></div>
-      <button class="btn btn--solid gros" type="submit">Fermer ce jour</button>
-    </form>
-  </details>
-  <details class="carte" open={mode === 'periode'}>
-    <summary>Plusieurs jours (vacances)</summary>
-    <form class="form" method="post">
-      <input type="hidden" name="action" value="add-closure"><input type="hidden" name="mode" value="periode">
-      <div class="duo">
-        <div class="field"><label for="f-du">Du</label><input id="f-du" name="start_day" type="date" required min={today} value={mode === 'periode' ? v.start_day : undefined}></div>
-        <div class="field"><label for="f-au">Au (inclus)</label><input id="f-au" name="end_day" type="date" required min={today} value={mode === 'periode' ? v.end_day : undefined}></div>
-      </div>
-      <div class="field"><label for="f-per-motif">Motif (facultatif, jamais montré aux clientes)</label><input id="f-per-motif" name="reason" maxlength="200" placeholder="Vacances…" value={mode === 'periode' ? v.reason : undefined}></div>
-      <button class="btn btn--solid gros" type="submit">Fermer ces jours</button>
-    </form>
-  </details>
-  <details class="carte" open={mode === 'heures'}>
-    <summary>Quelques heures</summary>
-    <form class="form" method="post">
-      <input type="hidden" name="action" value="add-closure"><input type="hidden" name="mode" value="heures">
-      <div class="field"><label for="f-h-jour">Quel jour ?</label><input id="f-h-jour" name="jour" type="date" required min={today} value={mode === 'heures' ? v.jour : undefined}></div>
-      <div class="duo">
-        <div class="field"><label for="f-de">De</label><input id="f-de" name="start_time" type="time" required value={mode === 'heures' ? v.start_time : undefined}></div>
-        <div class="field"><label for="f-a">À</label><input id="f-a" name="end_time" type="time" required value={mode === 'heures' ? v.end_time : undefined}></div>
-      </div>
-      <div class="field"><label for="f-h-motif">Motif (facultatif, jamais montré aux clientes)</label><input id="f-h-motif" name="reason" maxlength="200" placeholder="Rendez-vous perso…" value={mode === 'heures' ? v.reason : undefined}></div>
-      <button class="btn btn--solid gros" type="submit">Fermer ces heures</button>
-    </form>
-  </details>
-</div>
+<form class="form guide" method="post" id="fermetures">
+  <input type="hidden" name="action" value="add-closure">
+  <div class="duo">
+    <div class="field"><label for="f-du">Du</label><input id="f-du" name="start_day" type="date" required min={today} value={f.start_day ?? today}></div>
+    <div class="field"><label for="f-au">Au <span class="hint">(inclus)</span></label><input id="f-au" name="end_day" type="date" min={today} value={f.end_day}></div>
+  </div>
+  <fieldset class="quand">
+    <legend>Quand ?</legend>
+    {QUAND.map(([val, txt]) => <label class="choix-q"><input type="radio" name="quand" value={val} checked={quand === val}><span>{txt}</span></label>)}
+  </fieldset>
+  <div class="duo heures">
+    <div class="field"><label for="f-de">De</label><input id="f-de" name="start_time" type="time" value={f.start_time}></div>
+    <div class="field"><label for="f-a">À</label><input id="f-a" name="end_time" type="time" value={f.end_time}></div>
+  </div>
+  <div class="field"><label for="f-motif">Motif <span class="hint">(facultatif, jamais montré aux clientes)</span></label><input id="f-motif" name="reason" maxlength="200" placeholder="Congé, formation, dentiste…" value={f.reason}></div>
+  <p class="recap" aria-live="polite" data-recap hidden></p>
+  <button class="btn btn--solid gros" type="submit">Fermer le cabinet</button>
+</form>
 <h3>Fermetures à venir</h3>
-{closures.length === 0 ? <p class="vide">Aucune fermeture prévue : le cabinet suit ses horaires habituels.</p> : (
-  <ul class="liste">{closures.map((c) => (
+{groups.length === 0 ? <p class="vide">Aucune fermeture prévue : le cabinet suit ses horaires habituels.</p> : (
+  <ul class="liste">{groups.map((g) => (
     <li>
-      <span><strong>{closureLabel(c.starts_at, c.ends_at)}</strong>{c.reason && <small>{c.reason}</small>}</span>
-      <form method="post"><input type="hidden" name="action" value="del-closure"><input type="hidden" name="id" value={c.id}>
-        <button class="btn btn--ghost" type="submit">Supprimer<span class="visually-hidden"> : {closureLabel(c.starts_at, c.ends_at)}</span></button></form>
+      <span><strong>{g.label}</strong>{g.reason && <small>{g.reason}</small>}</span>
+      <form method="post"><input type="hidden" name="action" value="del-closure">{g.ids.map((id) => <input type="hidden" name="id" value={id}>)}
+        <button class="btn btn--ghost" type="submit">Supprimer<span class="visually-hidden"> : {g.label}</span></button></form>
     </li>
   ))}</ul>
 )}
@@ -150,19 +135,52 @@ const mode = v.action === 'add-closure' ? v.mode ?? 'jour' : 'jour';
   .fermer h3{margin-top:1.75rem}
   .vite form{margin:0}
   .gros{width:100%;min-height:52px;font-size:1rem;justify-content:center;white-space:normal;padding-inline:.75rem;text-align:center}
-  .choix{display:grid;gap:.75rem}
-  .carte{border:1px solid var(--line-soft);border-radius:calc(var(--radius) / 2);background:var(--bg)}
-  .carte summary{cursor:pointer;min-height:52px;display:flex;align-items:center;padding:0 1rem;font-weight:600;list-style:none}
-  .carte summary::-webkit-details-marker{display:none}
-  .carte summary::after{content:"+";margin-left:auto;font-size:1.4rem;line-height:1}
-  .carte[open] summary::after{content:"–"}
-  .carte .form{padding:0 1rem 1rem;max-width:none}
-  .duo{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+  .guide{max-width:36rem;padding:1rem;border:1px solid var(--line-soft);border-radius:calc(var(--radius) / 2);background:var(--bg)}
+  .duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.75rem}
+  /* Les champs date ont une largeur propre qui débordait sur téléphone */
+  .guide input:not([type=radio]){min-width:0;width:100%;box-sizing:border-box}
+  .quand{border:0;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+  .quand legend{font-weight:600;margin-bottom:.5rem}
+  .choix-q{display:flex;align-items:center;gap:.6rem;min-height:52px;padding:0 .9rem;border:1px solid var(--line-soft);border-radius:calc(var(--radius) / 2);cursor:pointer}
+  .choix-q:has(:checked){border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:600}
+  .choix-q input{accent-color:var(--accent);width:1.15rem;height:1.15rem;margin:0}
+  /* De … à … : visible seulement quand ce choix est coché */
+  .guide:not(:has([value=heures]:checked)) .heures{display:none}
+  .recap{margin:0;padding:.75rem 1rem;border-left:3px solid var(--accent);background:var(--surface);font-weight:600}
+  @media (max-width:420px){.quand,.guide .duo{grid-template-columns:1fr}}
   .liste{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
   .liste li{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;justify-content:space-between;padding:.75rem 1rem;border:1px solid var(--line-soft);border-radius:calc(var(--radius) / 2);background:var(--bg)}
   .liste small{display:block;color:var(--text-soft)}
   .liste form{margin:0}
   .liste .btn{min-height:44px}
   .vide{color:var(--text-soft)}
-  @media (min-width:768px){.choix{grid-template-columns:repeat(3,1fr);align-items:start}.vite{max-width:28rem}}
+  @media (min-width:768px){.vite{max-width:28rem}}
 </style>
+
+<script>
+  // Phrase de récapitulatif sous le formulaire, mise à jour à chaque choix ; « Au » ne peut pas précéder « Du »
+  const form = document.querySelector<HTMLFormElement>('#fermetures');
+  if (form) {
+    const du = form.querySelector<HTMLInputElement>('[name=start_day]')!;
+    const au = form.querySelector<HTMLInputElement>('[name=end_day]')!;
+    const out = form.querySelector<HTMLElement>('[data-recap]')!;
+    const jour = (d: string) => new Intl.DateTimeFormat('fr-BE', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${d}T12:00:00Z`));
+    const update = () => {
+      au.min = du.value || au.min;
+      if (au.value && du.value && au.value < du.value) au.value = du.value;
+      const fin = au.value || du.value;
+      const q = (form.querySelector<HTMLInputElement>('[name=quand]:checked')?.value) ?? 'jour';
+      const de = form.querySelector<HTMLInputElement>('[name=start_time]')!.value;
+      const a = form.querySelector<HTMLInputElement>('[name=end_time]')!.value;
+      if (!du.value) { out.hidden = true; return; }
+      const quand = fin === du.value ? `le ${jour(du.value)}` : `du ${jour(du.value)} au ${jour(fin)}`;
+      const moment = q === 'matin' ? `le matin, jusqu'à 13:00` : q === 'aprem' ? `l'après-midi, dès 13:00` : q === 'heures' ? (de && a ? `de ${de} à ${a}` : 'aux heures choisies') : 'toute la journée';
+      const chaque = fin !== du.value && q !== 'jour' ? ', chaque jour' : '';
+      out.textContent = `Le cabinet sera fermé ${quand}, ${moment}${chaque}. Les rendez-vous déjà pris restent.`;
+      out.hidden = false;
+    };
+    form.addEventListener('input', update);
+    form.addEventListener('change', update);
+    update();
+  }
+</script>

@@ -1,7 +1,7 @@
 // Gestion de l'institut par l'admin : prestations, horaires, fermetures, codes promo, saisie et annulation de rendez-vous.
 // Toute saisie passe par un schéma de admin-form.ts, toute requête est paramétrée, toute modification est journalisée avec l'admin.
 import { t } from '../site.ts';
-import { agendaForm, bulkServiceForm, deleteBookingForm, closureForm, hoursForm, idForm, newBookingForm, promoForm, quickClosure, serviceForm, toggleForm } from './admin-form.ts';
+import { agendaForm, bulkServiceForm, deleteBookingForm, closurePlan, hoursForm, idForm, idsForm, newBookingForm, promoForm, serviceForm, toggleForm } from './admin-form.ts';
 import { cancelByAdmin, createAdminBooking, deleteBooking, markRefundedManually, rescheduleByAdmin, setArrival, setLate, setNoShow, setPayment } from './booking.ts';
 import { giftClients } from './cadeaux.ts';
 import { unlinkPackage } from './forfaits.ts';
@@ -135,17 +135,23 @@ export const closuresBetween = (from: string, days: number) =>
       AND ends_at > ${from}::text::date::timestamp AT TIME ZONE 'Europe/Brussels' ORDER BY starts_at`;
 
 export async function addClosure(userId: number, form: FormData): Promise<Result> {
-  const p = closureForm.safeParse(quickClosure(fields(form)));
-  if (!p.success) return first(p.error);
-  const c = p.data;
+  const p = closurePlan(fields(form));
+  if (!p.ok) return p;
   try {
     // Heure locale convertie par Postgres (changements d'heure). Passée en text : un paramètre typé timestamp serait relu
     // par postgres.js avec new Date(), donc dans le fuseau du serveur Node
-    const [r] = await sql`
-      INSERT INTO closures (starts_at, ends_at, reason)
-      VALUES (${c.starts}::text::timestamp AT TIME ZONE 'Europe/Brussels', ${c.ends}::text::timestamp AT TIME ZONE 'Europe/Brussels', ${c.reason}) RETURNING id`;
-    audit(userId, 'closure_added', { closure_id: r.id, starts: c.starts, ends: c.ends });
-    return { ok: true, id: r.id };
+    const ids = await sql.begin(async (tx) => {
+      const out: number[] = [];
+      for (const c of p.list) {
+        const [r] = await tx`
+          INSERT INTO closures (starts_at, ends_at, reason)
+          VALUES (${c.starts}::text::timestamp AT TIME ZONE 'Europe/Brussels', ${c.ends}::text::timestamp AT TIME ZONE 'Europe/Brussels', ${c.reason}) RETURNING id`;
+        out.push(r.id);
+      }
+      return out;
+    });
+    audit(userId, 'closure_added', { closure_ids: ids, starts: p.list[0].starts, ends: p.list.at(-1)!.ends });
+    return { ok: true, id: ids[0] };
   } catch (e) {
     // Heure inexistante la nuit du passage à l'heure d'été : l'ordre peut s'inverser après conversion
     if (pgCode(e) === '23514') return { ok: false, error: 'La fin de la fermeture doit suivre son début.' };
@@ -154,12 +160,13 @@ export async function addClosure(userId: number, form: FormData): Promise<Result
 }
 
 export async function deleteClosure(userId: number, form: FormData): Promise<Result> {
-  const p = idForm.safeParse(fields(form));
+  // Un bloc de la liste peut regrouper plusieurs fermetures (mêmes heures sur plusieurs jours)
+  const p = idsForm.safeParse({ ids: form.getAll('id') });
   if (!p.success) return first(p.error);
-  const [r] = await sql`DELETE FROM closures WHERE id = ${p.data.id} RETURNING id`;
-  if (!r) return { ok: false, error: 'Fermeture introuvable (déjà supprimée ?).' };
-  audit(userId, 'closure_deleted', { closure_id: r.id });
-  return { ok: true, id: r.id };
+  const rows = await sql`DELETE FROM closures WHERE id = ANY(${p.data.ids}::bigint[]) RETURNING id`;
+  if (!rows.length) return { ok: false, error: 'Fermeture introuvable (déjà supprimée ?).' };
+  audit(userId, 'closure_deleted', { closure_ids: rows.map((r) => r.id) });
+  return { ok: true, id: rows[0].id };
 }
 
 // Codes promo : utilisations = réservations en attente ou confirmées qui le portent ; désactivés, jamais supprimés
