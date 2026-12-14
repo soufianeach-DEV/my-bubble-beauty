@@ -246,7 +246,12 @@ const jsonld = {
 <div class="halo halo--rose" aria-hidden="true"></div>
 <div class="wrap">
 <div class="section__head"><p class="eyebrow">{h.avis.eyebrow}</p><h2 id="h-avis" data-snow={h.avis.title}>{h.avis.title}</h2><p class="avis__score" data-avis-score></p></div>
-<ul class="avis__list" data-avis-list></ul>
+{/* Carrousel : défile au doigt (scroll-snap), au clavier (flèches du clavier dans la liste) et avec les deux boutons */}
+<div class="avis__rail">
+<button class="avis__nav avis__nav--prev" type="button" data-avis-prev aria-controls="avis-list"><span aria-hidden="true">‹</span><span class="visually-hidden">{h.avis.prev}</span></button>
+<ul class="avis__list" id="avis-list" data-avis-list tabindex="0" aria-label={h.avis.eyebrow}></ul>
+<button class="avis__nav avis__nav--next" type="button" data-avis-next aria-controls="avis-list"><span aria-hidden="true">›</span><span class="visually-hidden">{h.avis.next}</span></button>
+</div>
 <p class="avis__note">{h.avis.note}</p>
 <p class="avis__links"><a class="btn btn--ghost" href={CONTACT.maps} rel="noopener">{h.avis.more}</a><a class="btn btn--solid sheen" href={CONTACT.maps} data-avis-write hidden rel="noopener">{h.avis.write}</a></p>
 </div>
@@ -256,6 +261,15 @@ const jsonld = {
 {/* Note Google seule, tant que les avis ne sont pas branchés : texte et lien, sans balisage aggregateRating (interdit pour sa propre fiche) */}
 <section class="note-google" hidden data-note-google data-badge={h.avis.badge} data-locale={LANG_META[lang].hreflang} aria-label={h.avis.eyebrow}>
 <div class="wrap note-google__inner"><p class="note-google__score" data-note-score></p><a class="btn btn--ghost" href={CONTACT.maps} rel="noopener" data-note-link>{h.avis.read}</a></div>
+</section>
+
+{/* Invitation à laisser un avis Google, pour toutes les clientes (aucune sélection, aucune contrepartie) : QR sur ordinateur, bouton sur mobile */}
+<section class="avis-qr" aria-labelledby="h-avis-qr">
+<div class="wrap"><div class="avis-qr__card">
+<div class="avis-qr__text"><h2 id="h-avis-qr">{h.avis.qrTitle}</h2><p>{h.avis.qrText}</p>
+<a class="btn btn--solid avis-qr__btn" href={CONTACT.reviewWrite} rel="noopener">{h.avis.write}</a></div>
+<figure class="avis-qr__code"><img src="/assets/img/qr-avis-google.png" width="132" height="132" alt={h.avis.qrAlt} loading="lazy" decoding="async"><figcaption>{h.avis.qrScan}</figcaption></figure>
+</div></div>
 </section>
 
 {faq.length > 0 && <section class="section faq lit" id="faq" aria-labelledby="h-faq">

@@ -1476,7 +1476,13 @@
    "more": "Voir tous les avis sur Google",
    "write": "Laisser un avis",
    "badge": "{avg} ★ sur Google · {n} avis",
-   "read": "Lire nos avis"
+   "read": "Lire nos avis",
+   "qrTitle": "Votre avis sur Google",
+   "qrText": "Très bon ou moins bon, votre avis sincère aide d’autres clientes à nous trouver.",
+   "qrScan": "Scannez avec votre téléphone",
+   "qrAlt": "Code QR vers la page d’avis Google de My Bubble Beauty",
+   "prev": "Avis précédents",
+   "next": "Avis suivants"
   },
   "faq": {
    "eyebrow": "Questions fréquentes",

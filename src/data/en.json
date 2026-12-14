@@ -1476,7 +1476,13 @@
    "more": "See all reviews on Google",
    "write": "Leave a review",
    "badge": "{avg} ★ on Google · {n} reviews",
-   "read": "Read our reviews"
+   "read": "Read our reviews",
+   "qrTitle": "Your review on Google",
+   "qrText": "Great or less so, your honest review helps other clients find us.",
+   "qrScan": "Scan with your phone",
+   "qrAlt": "QR code to the My Bubble Beauty Google review page",
+   "prev": "Previous reviews",
+   "next": "Next reviews"
   },
   "faq": {
    "eyebrow": "Frequently asked questions",

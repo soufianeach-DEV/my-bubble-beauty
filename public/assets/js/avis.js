@@ -57,6 +57,24 @@
       var write = sec.querySelector('[data-avis-write]');
       if (d.write && /^https:\/\//.test(d.write)) { write.href = d.write; write.hidden = false; }
       sec.hidden = false;
+      rail(list);
     })
     .catch(function () {});
+
+  // Flèches du carrousel : une carte par clic ; désactivées au début et à la fin de la liste
+  function rail(list) {
+    var prev = sec.querySelector('[data-avis-prev]');
+    var next = sec.querySelector('[data-avis-next]');
+    if (!prev || !next) return;
+    var step = function () { var c = list.firstElementChild; return c ? c.getBoundingClientRect().width + 20 : list.clientWidth; };
+    var sync = function () {
+      prev.disabled = list.scrollLeft <= 2;
+      next.disabled = list.scrollLeft + list.clientWidth >= list.scrollWidth - 2;
+    };
+    prev.addEventListener('click', function () { list.scrollBy({ left: -step() }); });
+    next.addEventListener('click', function () { list.scrollBy({ left: step() }); });
+    list.addEventListener('scroll', sync, { passive: true });
+    window.addEventListener('resize', sync);
+    sync();
+  }
 })();

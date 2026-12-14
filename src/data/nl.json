@@ -1476,7 +1476,13 @@
    "more": "Alle reviews op Google bekijken",
    "write": "Een review schrijven",
    "badge": "{avg} ★ op Google · {n} reviews",
-   "read": "Onze reviews lezen"
+   "read": "Onze reviews lezen",
+   "qrTitle": "Uw review op Google",
+   "qrText": "Heel goed of minder goed: uw eerlijke review helpt andere klanten ons te vinden.",
+   "qrScan": "Scan met uw telefoon",
+   "qrAlt": "QR-code naar de Google-reviewpagina van My Bubble Beauty",
+   "prev": "Vorige reviews",
+   "next": "Volgende reviews"
   },
   "faq": {
    "eyebrow": "Veelgestelde vragen",

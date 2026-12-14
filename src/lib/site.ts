@@ -36,6 +36,8 @@ export const CONTACT = {
   city: 'Dilbeek',
   // Fiche Google « MyBubbleBeauty » (identifiant cid) : itinéraire, avis et sameAs.
   maps: 'https://maps.google.com/?cid=6215977490782217803',
+  // Page « Écrire un avis » de la fiche Google (même lien que le QR des flyers)
+  reviewWrite: 'https://search.google.com/local/writereview?placeid=ChIJuzaOFm_Bw0cRS-blHZiWQ1Y',
   social: [
     { key: 'facebook', label: 'Facebook', href: 'https://www.facebook.com/profile.php?id=61596896030374' },
     { key: 'instagram', label: 'Instagram', href: 'https://www.instagram.com/my.bubblebeauty/' },

@@ -287,7 +287,8 @@ const gauges = card
 <li><strong>{when(b.starts_at, lang, 'medium')}</strong><span>{b.service} · {price(b)}</span><span class="h-state">{histState(b)}</span>{b.reviewable && <a class="h-review" href={`${self}/avis?id=${b.id}`}>{b.reviewed ? ta.reviewSeen : ta.review}<span class="visually-hidden"> {ta.reviewHidden} {when(b.starts_at, lang)}</span></a>}</li>
 ))}</ul>
 </details>}
-{history.some((b) => b.reviewable) && <p class="hint">{ta.reviewNote}</p>}
+{/* Anciennes clientes : Google d'abord, à toutes (ni tri ni contrepartie) ; l'avis privé reste possible, en second */}
+{history.some((b) => b.reviewable) && <div class="review-google"><p>{ta.googleAsk}</p><a class="btn btn--solid" href={CONTACT.reviewWrite} rel="noopener" target="_blank">{ta.googleBtn}</a><p class="hint">{ta.reviewNote}</p></div>}
 </>) : <p>{ta.noHistory}</p>}
 </section>
 </div>
@@ -352,6 +353,9 @@ const gauges = card
 </Base>
 
 <style>
+.review-google{display:grid;gap:.6rem;justify-items:start;margin-top:1.25rem;padding:1.1rem 1.25rem;border:1px solid var(--line-soft);border-radius:var(--radius);background:var(--surface)}
+.review-google p{margin:0}
+.h-review{font-size:.875rem}
 /* Toute la largeur sur ordinateur (jusqu'à 1600 px) : deux colonnes dès 960 px, trois dès 1440 px, une seule sur téléphone.
    Marges réduites au-dessus de 600 px : avec cinq rendez-vous, tout tient sans défilement à 1920×1080. */
 @media (min-width:600px){
