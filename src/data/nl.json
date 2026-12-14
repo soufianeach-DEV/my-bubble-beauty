@@ -1467,6 +1467,7 @@
    "eyebrow": "Afspraak"
   },
   "avis": {
+   "readMore": "Lezen op Google",
    "eyebrow": "Reviews van klanten",
    "title": "Wat klanten over ons zeggen",
    "rating": "{avg} op 5",

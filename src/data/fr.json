@@ -1467,6 +1467,7 @@
    "eyebrow": "Rendez-vous"
   },
   "avis": {
+   "readMore": "Lire sur Google",
    "eyebrow": "Avis des clientes",
    "title": "Elles parlent de nous",
    "rating": "{avg} sur 5",

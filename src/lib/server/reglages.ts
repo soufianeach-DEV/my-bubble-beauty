@@ -71,7 +71,7 @@ export async function saveSettings(actor: number, form: FormData): Promise<Resul
 // Note Google de l'Accueil (tant que les avis Business Profile ne sont pas branchés) : saisie ici, ou relue chaque nuit par
 // l'API Places (note-google.ts). Aucune variable d'environnement ici : ce module est importé par beaucoup d'autres.
 // Valeurs de la fiche relevées le 14/11/2026, tant que rien n'est enregistré
-export const RATING_DEFAULT = { rating: 4.6, count: 42 };
+export const RATING_DEFAULT = { rating: 4.6, count: 43 };
 export type GoogleRating = { rating: number; count: number; source: 'defaut' | 'admin' | 'places'; updated_at: string | null; checked_at?: string };
 
 export async function readRating(): Promise<GoogleRating> {

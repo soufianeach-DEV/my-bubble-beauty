@@ -44,7 +44,12 @@
         stars.setAttribute('role', 'img');
         stars.setAttribute('aria-label', fill('data-stars', 'n', r.rating));
         li.appendChild(stars);
-        li.appendChild(el('p', 'avis__text', r.text));
+        var txt = li.appendChild(el('p', 'avis__text', r.text));
+        if (r.more && /^https:\/\//.test(d.more || '')) {
+          var a = el('a', 'avis__more', sec.getAttribute('data-more'));
+          a.href = d.more; a.target = '_blank'; a.rel = 'noopener';
+          txt.appendChild(document.createTextNode(' ')); txt.appendChild(a);
+        }
         var who = el('p', 'avis__who');
         who.appendChild(el('span', 'avis__initial', (r.author.trim()[0] || 'G').toUpperCase())).setAttribute('aria-hidden', 'true');
         var name = el('span');
