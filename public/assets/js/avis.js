@@ -54,8 +54,6 @@
         li.appendChild(who);
         list.appendChild(li);
       });
-      var write = sec.querySelector('[data-avis-write]');
-      if (d.write && /^https:\/\//.test(d.write)) { write.href = d.write; write.hidden = false; }
       sec.hidden = false;
       rail(list);
     })
