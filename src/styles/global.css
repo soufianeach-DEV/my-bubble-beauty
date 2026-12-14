@@ -309,7 +309,7 @@ main{isolation:isolate;overflow-x:clip}
 .avis-qr__text h2{margin:0 0 1rem;font-size:clamp(1.75rem,2.6vw,2.25rem);line-height:1.15}
 .avis-qr__text p{margin:0;color:var(--text-soft);line-height:1.6;font-size:1.0625rem}
 .avis-qr__btn{display:none}
-.avis-qr__code{margin:0;display:flex;flex-direction:column;align-items:center;gap:.6rem}
+.avis-qr__code{margin:0;justify-self:center;display:flex;flex-direction:column;align-items:center;gap:.6rem;text-align:center}
 /* Toujours modules sombres sur fond blanc, même en thème sombre : un QR inversé se lit mal */
 .avis-qr__code img{width:192px;height:192px;padding:12px;background:#fff;border-radius:12px;box-shadow:0 0 0 6px var(--bg)}
 .avis-qr__code figcaption{font-size:.8125rem;color:var(--text-soft)}
