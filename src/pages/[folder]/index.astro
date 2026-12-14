@@ -266,9 +266,13 @@ const jsonld = {
 {/* Invitation à laisser un avis Google, pour toutes les clientes (aucune sélection, aucune contrepartie) : QR sur ordinateur, bouton sur mobile */}
 <section class="avis-qr" aria-labelledby="h-avis-qr">
 <div class="wrap"><div class="avis-qr__card">
+{/* Illustration du site (avatar en soin), décorative : alt vide */}
+<img class="avis-qr__photo" src="/assets/img/auth-visage-800.webp" srcset="/assets/img/auth-visage-480.webp 480w, /assets/img/auth-visage-800.webp 800w" sizes="(max-width:759px) 100vw, 680px" width="800" height="1169" alt="" loading="lazy" decoding="async">
+<div class="avis-qr__panel">
 <div class="avis-qr__text"><h2 id="h-avis-qr">{h.avis.qrTitle}</h2><p>{h.avis.qrText}</p>
 <a class="btn btn--solid avis-qr__btn" href={CONTACT.reviewWrite} rel="noopener">{h.avis.write}</a></div>
-<figure class="avis-qr__code"><img src="/assets/img/qr-avis-google.png" width="132" height="132" alt={h.avis.qrAlt} loading="lazy" decoding="async"><figcaption>{h.avis.qrScan}</figcaption></figure>
+<figure class="avis-qr__code"><img src="/assets/img/qr-avis-google.png" width="192" height="192" alt={h.avis.qrAlt} loading="lazy" decoding="async"><figcaption>{h.avis.qrScan}</figcaption></figure>
+</div>
 </div></div>
 </section>
 
