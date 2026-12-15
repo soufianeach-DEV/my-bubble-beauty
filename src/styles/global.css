@@ -287,9 +287,10 @@ main{isolation:isolate;overflow-x:clip}
 .avis__score b{font-family:var(--f-title,inherit);font-size:1.6em;font-weight:500;margin-right:.35rem}
 /* Carrousel horizontal : une carte et un bout de la suivante sur mobile, trois sur ordinateur */
 .avis__rail{position:relative}
-.avis__list{display:grid;grid-auto-flow:column;grid-auto-columns:min(85%,22rem);gap:1.25rem;margin:0;padding:.25rem .25rem 1rem;list-style:none;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:thin;overscroll-behavior-x:contain}
+.avis__list{display:grid;grid-auto-flow:column;grid-auto-columns:min(85%,22rem);gap:1.25rem;margin:0;padding:.25rem .25rem 1rem;list-style:none;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;overscroll-behavior-x:contain}
 .avis__list:focus-visible{outline:2px solid var(--accent-text);outline-offset:4px;border-radius:var(--radius)}
 .avis__list>li{scroll-snap-align:start}
+.avis__list::-webkit-scrollbar{display:none}
 @media (prefers-reduced-motion:reduce){.avis__list{scroll-behavior:auto}}
 .avis__nav{display:none}
 @media (min-width:760px){.avis__list{grid-auto-columns:calc((100% - 2.5rem)/3)}.avis__nav{display:grid;place-items:center;position:absolute;top:50%;translate:0 -50%;z-index:1;width:44px;height:44px;border-radius:50%;border:1px solid var(--line-soft);background:var(--surface);color:var(--text);font-size:1.5rem;line-height:1;cursor:pointer}.avis__nav:hover,.avis__nav:focus-visible{border-color:var(--accent-text)}.avis__nav[disabled]{opacity:.35;cursor:default}.avis__nav--prev{left:-22px}.avis__nav--next{right:-22px}}
