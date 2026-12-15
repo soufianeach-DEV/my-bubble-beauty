@@ -36,7 +36,7 @@ test('tâche Places sur une vraie base', { skip: !url && 'TEST_DATABASE_URL abse
   try {
     await migrate(sql);
     await sql`DELETE FROM settings WHERE key = 'google_rating'`;
-    assert.deepEqual(await g.readRating(), { rating: 4.6, count: 42, source: 'defaut', updated_at: null }, 'valeurs relevées par défaut');
+    assert.deepEqual(await g.readRating(), { rating: 4.6, count: 43, source: 'defaut', updated_at: null }, 'valeurs relevées par défaut');
 
     // Premier passage : un appel, deux champs seulement, clé dans l'en-tête et pas dans l'URL
     assert.equal(await g.refreshRatingIfDue(fake(200, { rating: 4.66, userRatingCount: 45 })), true);

@@ -1467,6 +1467,7 @@
    "eyebrow": "Afspraak"
   },
   "avis": {
+   "readMore": "Lezen op Google",
    "eyebrow": "Reviews van klanten",
    "title": "Wat klanten over ons zeggen",
    "rating": "{avg} op 5",
@@ -1476,7 +1477,15 @@
    "more": "Alle reviews op Google bekijken",
    "write": "Een review schrijven",
    "badge": "{avg} ★ op Google · {n} reviews",
-   "read": "Onze reviews lezen"
+   "read": "Onze reviews lezen",
+   "qrTitle": "Uw review op Google",
+   "qrText": "Heel goed of minder goed: uw eerlijke review helpt andere klanten ons te vinden.",
+   "qrScan": "Scan met uw telefoon",
+   "qrAlt": "QR-code naar de Google-reviewpagina van My Bubble Beauty",
+   "or": "of",
+   "qrPhotoAlt": "Behandeltafel van het instituut My Bubble Beauty, voor de lichte gordijnen",
+   "prev": "Vorige reviews",
+   "next": "Volgende reviews"
   },
   "faq": {
    "eyebrow": "Veelgestelde vragen",

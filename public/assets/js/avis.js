@@ -44,7 +44,12 @@
         stars.setAttribute('role', 'img');
         stars.setAttribute('aria-label', fill('data-stars', 'n', r.rating));
         li.appendChild(stars);
-        li.appendChild(el('p', 'avis__text', r.text));
+        var txt = li.appendChild(el('p', 'avis__text', r.text));
+        if (r.more && /^https:\/\//.test(d.more || '')) {
+          var a = el('a', 'avis__more', sec.getAttribute('data-more'));
+          a.href = d.more; a.target = '_blank'; a.rel = 'noopener';
+          txt.appendChild(document.createTextNode(' ')); txt.appendChild(a);
+        }
         var who = el('p', 'avis__who');
         who.appendChild(el('span', 'avis__initial', (r.author.trim()[0] || 'G').toUpperCase())).setAttribute('aria-hidden', 'true');
         var name = el('span');
@@ -54,9 +59,25 @@
         li.appendChild(who);
         list.appendChild(li);
       });
-      var write = sec.querySelector('[data-avis-write]');
-      if (d.write && /^https:\/\//.test(d.write)) { write.href = d.write; write.hidden = false; }
       sec.hidden = false;
+      rail(list);
     })
     .catch(function () {});
+
+  // Flèches du carrousel : une carte par clic ; désactivées au début et à la fin de la liste
+  function rail(list) {
+    var prev = sec.querySelector('[data-avis-prev]');
+    var next = sec.querySelector('[data-avis-next]');
+    if (!prev || !next) return;
+    var step = function () { var c = list.firstElementChild; return c ? c.getBoundingClientRect().width + 20 : list.clientWidth; };
+    var sync = function () {
+      prev.disabled = list.scrollLeft <= 2;
+      next.disabled = list.scrollLeft + list.clientWidth >= list.scrollWidth - 2;
+    };
+    prev.addEventListener('click', function () { list.scrollBy({ left: -step() }); });
+    next.addEventListener('click', function () { list.scrollBy({ left: step() }); });
+    list.addEventListener('scroll', sync, { passive: true });
+    window.addEventListener('resize', sync);
+    sync();
+  }
 })();
