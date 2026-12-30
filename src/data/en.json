@@ -1136,6 +1136,31 @@
      "intro": "Beautiful, soft and perfectly cared-for feet."
     },
     {
+     "id": "hyaluronic-care",
+     "cat": "mains",
+     "title": "Hyaluronic Care",
+     "href": null,
+     "extra": true,
+     "items": [
+      {
+       "name": "Hand treatment",
+       "href": null,
+       "amount": "+ 15 €"
+      },
+      {
+       "name": "Foot treatment",
+       "href": null,
+       "amount": "+ 15 €"
+      },
+      {
+       "name": "Hands & feet treatment",
+       "href": null,
+       "amount": "+ 25 €"
+      }
+     ],
+     "intro": "Treat your hands and feet to a truly gentle moment after your semi-permanent polish is removed. This hyaluronic acid treatment deeply hydrates, nourishes the cuticles and helps keep nails supple. A true care ritual for soft, hydrated and beautiful hands and feet. As an add-on to your manicure or pedicure."
+    },
+    {
      "id": "semi-permanent",
      "cat": "mains",
      "title": "The art of semi-permanent polish",
@@ -2334,6 +2359,18 @@
     {
      "name": "Removal with nail care",
      "amount": "20 €"
+    },
+    {
+     "name": "Hyaluronic Care · Hand treatment",
+     "amount": "+ 15 €"
+    },
+    {
+     "name": "Hyaluronic Care · Foot treatment",
+     "amount": "+ 15 €"
+    },
+    {
+     "name": "Hyaluronic Care · Hands & feet treatment",
+     "amount": "+ 25 €"
     }
    ],
    "figures": [

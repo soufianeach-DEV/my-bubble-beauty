@@ -178,7 +178,7 @@ const jsonld = {
         return (
           <li class="sheen"><span class="name">{it.href
             ? <a href={treat(it.href)}>{it.name}<Icon name="info" class="i-info" /><span class="visually-hidden">, {ui.moreInfo}</span></a>
-            : it.name}{it.badge && <span class="price-badge">{it.badge}</span>}{line1 && <small>{line1}</small>}{line2 && <small class="price-note">{line2}</small>}</span><span class="dots" aria-hidden="true"></span><span class="amount">{it.amount}{it.was && <s class="was"><span class="visually-hidden"> {h.tarifs.wasLabel} </span>{it.was}</s>}</span><a class="price-book" href={part.key === 'presta' ? bookHref(g.id, j) : `/${FOLDER[lang]}/reserver`}>{h.tarifs.book}<span class="visually-hidden">{lang === 'fr' ? ' : ' : ': '}{it.name}</span></a></li>
+            : it.name}{it.badge && <span class="price-badge">{it.badge}</span>}{line1 && <small>{line1}</small>}{line2 && <small class="price-note">{line2}</small>}</span><span class="dots" aria-hidden="true"></span><span class="amount">{it.amount}{it.was && <s class="was"><span class="visually-hidden"> {h.tarifs.wasLabel} </span>{it.was}</s>}</span>{!(g as { extra?: boolean }).extra && <a class="price-book" href={part.key === 'presta' ? bookHref(g.id, j) : `/${FOLDER[lang]}/reserver`}>{h.tarifs.book}<span class="visually-hidden">{lang === 'fr' ? ' : ' : ': '}{it.name}</span></a>}</li>
         );
       })}</ul>
       {/* Le titre est un lien, mais peu de clientes le devinent : la fiche est aussi proposée en toutes lettres ; « Réserver » est sur chaque ligne */}

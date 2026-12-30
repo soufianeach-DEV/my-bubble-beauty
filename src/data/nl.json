@@ -1136,6 +1136,31 @@
      "intro": "Mooie, zachte en perfect verzorgde voeten."
     },
     {
+     "id": "hyaluronic-care",
+     "cat": "mains",
+     "title": "Hyaluronic Care",
+     "href": null,
+     "extra": true,
+     "items": [
+      {
+       "name": "Verzorging handen",
+       "href": null,
+       "amount": "+ 15 €"
+      },
+      {
+       "name": "Verzorging voeten",
+       "href": null,
+       "amount": "+ 15 €"
+      },
+      {
+       "name": "Verzorging handen & voeten",
+       "href": null,
+       "amount": "+ 25 €"
+      }
+     ],
+     "intro": "Gun je handen en voeten een echt zacht moment na het verwijderen van je semi-permanente lak. Deze verzorging op basis van hyaluronzuur hydrateert intens, voedt de nagelriemen en helpt de nagels soepel te houden. Een echt verzorgingsritueel voor zachte, gehydrateerde en stralende handen en voeten. Als extra bij de manicure of pedicure."
+    },
+    {
      "id": "semi-permanent",
      "cat": "mains",
      "title": "De kunst van semi-permanente lak",
@@ -2359,6 +2384,18 @@
     {
      "name": "Verwijderen met nagelverzorging",
      "amount": "20 €"
+    },
+    {
+     "name": "Hyaluronic Care · Verzorging handen",
+     "amount": "+ 15 €"
+    },
+    {
+     "name": "Hyaluronic Care · Verzorging voeten",
+     "amount": "+ 15 €"
+    },
+    {
+     "name": "Hyaluronic Care · Verzorging handen & voeten",
+     "amount": "+ 25 €"
     }
    ],
    "figures": [

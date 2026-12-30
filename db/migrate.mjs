@@ -30,8 +30,9 @@ export async function serviceSeed() {
     const t = JSON.parse(await readFile(new URL(`${l}.json`, DATA), 'utf8')).home.tarifs;
     return [...t.groups, ...t.formulas.filter((f) => f.book)];
   }));
+  // Groupe supplément (extra, Hyaluronic Care) : affiché sur la carte, jamais réservable seul, donc hors synchro
   // Groupe masqué (hidden) : hors carte, donc retiré de la réservation par syncServices (effacé, ou masqué si un rendez-vous y renvoie)
-  return fr.flatMap((g, i) => (g.hidden ? [] : g.items).map((item, j) => {
+  return fr.flatMap((g, i) => (g.hidden || g.extra ? [] : g.items).map((item, j) => {
     const m = AMOUNT.exec(item.amount);
     // Même soin en deux durées (Sculpt & Fermeté 30 et 60 min) : la durée distingue le slug (unique) et le nom
     const twin = g.items.filter((x) => x.name === item.name).length > 1;

@@ -1136,6 +1136,31 @@
      "intro": "Des pieds sublimés, doux et parfaitement entretenus."
     },
     {
+     "id": "hyaluronic-care",
+     "cat": "mains",
+     "title": "Hyaluronic Care",
+     "href": null,
+     "extra": true,
+     "items": [
+      {
+       "name": "Soin mains",
+       "href": null,
+       "amount": "+ 15 €"
+      },
+      {
+       "name": "Soin pieds",
+       "href": null,
+       "amount": "+ 15 €"
+      },
+      {
+       "name": "Soin mains & pieds",
+       "href": null,
+       "amount": "+ 25 €"
+      }
+     ],
+     "intro": "Offrez à vos mains et à vos pieds un véritable moment de douceur après la dépose de votre semi-permanent. Ce soin à base d'acide hyaluronique apporte une hydratation intense, nourrit les cuticules et aide à préserver la souplesse des ongles. Un véritable rituel de soin pour retrouver des mains et des pieds doux, hydratés et sublimés. En supplément de la manucure ou de la pédicure."
+    },
+    {
      "id": "semi-permanent",
      "cat": "mains",
      "title": "L'art du semi-permanent",
@@ -2359,6 +2384,18 @@
     {
      "name": "Dépose avec soin des ongles",
      "amount": "20 €"
+    },
+    {
+     "name": "Hyaluronic Care · Soin mains",
+     "amount": "+ 15 €"
+    },
+    {
+     "name": "Hyaluronic Care · Soin pieds",
+     "amount": "+ 15 €"
+    },
+    {
+     "name": "Hyaluronic Care · Soin mains & pieds",
+     "amount": "+ 25 €"
     }
    ],
    "figures": [
