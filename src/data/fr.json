@@ -89,6 +89,32 @@
    "imgAlt2": "La serviette brodée du logo My Bubble, pliée sur la table de soin",
    "imgAlt3": "La table de soin préparée devant la fenêtre, avec une serviette pliée et des bougies sur le rebord"
   },
+  "cabinet": {
+   "eyebrow": "Visite",
+   "title": "Entrer dans le cabinet",
+   "steps": [
+    {
+     "t": "La façade",
+     "p": "Une maison calme à Dilbeek, Palokestraat 146. Le parking est juste devant.",
+     "alt": "Façade de la maison de l'institut My Bubble à Dilbeek"
+    },
+    {
+     "t": "L'entrée",
+     "p": "Suivez le panneau My Bubble. On vous accueille sans attendre.",
+     "alt": "Panneau « Entrée » de l'institut My Bubble"
+    },
+    {
+     "t": "La cabine",
+     "p": "Une pièce lumineuse, rangée et désinfectée entre chaque cliente.",
+     "alt": "Cabine de soins avec ses appareils et sa table"
+    },
+    {
+     "t": "La table de soin",
+     "p": "Serviettes propres, lumière douce. Il ne reste qu’à vous détendre.",
+     "alt": "Table de soin préparée avec des serviettes pliées"
+    }
+   ]
+  },
   "soins": {
    "title": "Nos soins esthétiques",
    "intro": "Nos soins personnalisés visent à redonner de l'éclat à votre peau : Hydra Signature, Micro-Pen et peeling.",

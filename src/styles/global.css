@@ -1088,3 +1088,30 @@ dialog.lightbox::backdrop{background:rgb(46 14 20 / .92)}
 }
 .hero__ruban[hidden]{display:none}
 @media (max-width:767px){.hero__ruban{left:0;top:36%;width:100%;margin-left:0;font-size:1.0625rem;letter-spacing:.12em;padding:1.5rem 0;transform:none;gap:.6rem}.hero__ruban .ruban__ico{width:26px;height:26px}.hero__ruban .ruban__txt{white-space:nowrap}}
+
+/* ===== Entrer dans le cabinet : visite en 4 étapes, photo et texte en alternance ===== */
+.cabinet__steps{list-style:none;margin:0;padding:0;display:grid;gap:clamp(2.5rem,7vw,6rem)}
+.cabinet__step{display:grid;grid-template-columns:5fr 6fr;align-items:center;gap:clamp(1.5rem,6vw,5.5rem)}
+.cabinet__step:nth-child(even) .cabinet__photo{order:2}
+.cabinet__photo{margin:0;aspect-ratio:4/5;border-radius:var(--radius);overflow:hidden;box-shadow:0 30px 70px -40px rgb(94 31 41 / .45)}
+.cabinet__photo img{display:block;width:100%;height:100%;object-fit:cover}
+.cabinet__txt{max-width:34ch}
+.cabinet__num{display:block;font:300 clamp(2.75rem,5vw,4.25rem)/1 var(--f-title);color:var(--link);margin-bottom:.5rem}
+.cabinet__txt h3{font:400 clamp(1.5rem,2.6vw,2.125rem)/1.15 var(--f-title);margin:0 0 .75rem}
+.cabinet__txt p{margin:0;color:var(--text-soft);font-size:1.0625rem;line-height:1.6}
+.cabinet__cta{text-align:center;margin:clamp(2.5rem,6vw,4.5rem) 0 0}
+/* Dévoilement (seulement si le JS a posé .anime, donc animations permises) : la photo s'ouvre et se pose, le texte monte */
+.cabinet__steps.anime .cabinet__photo{clip-path:inset(10% 8% round var(--radius));transition:clip-path 1.1s var(--ease-spa)}
+.cabinet__steps.anime .cabinet__photo img{transform:scale(1.12);transition:transform 1.6s var(--ease-spa)}
+.cabinet__steps.anime .cabinet__txt{opacity:0;transform:translateY(20px);transition:opacity .9s var(--ease-spa) .15s,transform .9s var(--ease-spa) .15s}
+.cabinet__steps.anime .is-in .cabinet__photo{clip-path:inset(0 round var(--radius))}
+.cabinet__steps.anime .is-in .cabinet__photo img{transform:none}
+.cabinet__steps.anime .is-in .cabinet__txt{opacity:1;transform:none}
+[data-theme="dark"] .cabinet__photo img{filter:brightness(.88)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .cabinet__photo img{filter:brightness(.88)}}
+@media (max-width:767px){
+  .cabinet__step{grid-template-columns:1fr;gap:1.25rem}
+  .cabinet__step:nth-child(even) .cabinet__photo{order:0}
+  .cabinet__photo{aspect-ratio:4/3;border-radius:14px}
+  .cabinet__txt{max-width:none}
+}

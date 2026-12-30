@@ -89,6 +89,32 @@
    "imgAlt2": "De handdoek met het geborduurde My Bubble-logo, opgevouwen op de behandeltafel",
    "imgAlt3": "De behandeltafel klaargemaakt voor het raam, met een opgevouwen handdoek en kaarsen op de vensterbank"
   },
+  "cabinet": {
+   "eyebrow": "Rondleiding",
+   "title": "Kom binnen in het salon",
+   "steps": [
+    {
+     "t": "De gevel",
+     "p": "Een rustig huis in Dilbeek, Palokestraat 146. U parkeert vlak voor de deur.",
+     "alt": "Gevel van het huis van My Bubble in Dilbeek"
+    },
+    {
+     "t": "De ingang",
+     "p": "Volg het bord van My Bubble. We ontvangen u meteen.",
+     "alt": "Bord « Ingang » van My Bubble"
+    },
+    {
+     "t": "De behandelruimte",
+     "p": "Een lichte ruimte, opgeruimd en ontsmet na elke klant.",
+     "alt": "Behandelruimte met toestellen en behandeltafel"
+    },
+    {
+     "t": "De behandeltafel",
+     "p": "Schone handdoeken, zacht licht. U hoeft alleen nog te ontspannen.",
+     "alt": "Behandeltafel klaargemaakt met opgevouwen handdoeken"
+    }
+   ]
+  },
   "soins": {
    "title": "Behandelingen",
    "intro": "Onze behandelingen op maat zijn erop gericht uw huid haar glans terug te geven: Hydra Signature, Micro-Pen en peeling.",

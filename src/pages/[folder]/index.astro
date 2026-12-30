@@ -105,6 +105,21 @@ const jsonld = {
 </div>
 </section>
 
+{/* « Entrer dans le cabinet » : visite en 4 étapes avec les vraies photos (aucun visage) ; chaque photo se dévoile au défilement */}
+<section class="section cabinet lit" id="cabinet" aria-labelledby="h-cabinet">
+<div class="wrap">
+<div class="section__head"><p class="eyebrow">{h.cabinet.eyebrow}</p><h2 id="h-cabinet">{h.cabinet.title}</h2></div>
+<ol class="cabinet__steps" data-cab>
+{[['galerie-18', 1200, 1600], ['galerie-16', 1200, 1600], ['galerie-2', 1600, 1200], ['galerie-14', 900, 1200]].map(([img, w, hh], i) => (
+<li class="cabinet__step">
+<figure class="cabinet__photo"><img src={`/assets/img/${img}-800.webp`} srcset={`/assets/img/${img}-800.webp 800w, /assets/img/${img}.webp ${w}w`} sizes="(max-width: 767px) 92vw, 42vw" width={w} height={hh} alt={h.cabinet.steps[i].alt} loading="lazy" decoding="async"></figure>
+<div class="cabinet__txt"><span class="cabinet__num" aria-hidden="true">{`0${i + 1}`}</span><h3>{h.cabinet.steps[i].t}</h3><p>{h.cabinet.steps[i].p}</p></div>
+</li>))}
+</ol>
+<p class="cabinet__cta"><a class="btn btn--solid sheen" href={`/${FOLDER[lang]}/reserver`}>{ui.book}</a></p>
+</div>
+</section>
+
 <section class="section soins lit cursor-zone" id="services" aria-labelledby="h-soins">
 <div class="halo halo--rose" aria-hidden="true"></div>
 <div class="cursor-glow" aria-hidden="true"></div>

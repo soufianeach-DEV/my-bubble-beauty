@@ -54,6 +54,9 @@ if(!off()){
   const marque=(el,k)=>{el.classList.add('rv');if(k)el.style.transitionDelay=`${Math.min(k,6)*60}ms`;rv.observe(el)};
   d.querySelectorAll('.section .section__head,.about__content,.contact .wrap>*').forEach(el=>marque(el,0));
   d.querySelectorAll('.about__mosaic,.soins__grid,.price-groups,.faq__list').forEach(g=>[...g.children].forEach(marque));
+  // Visite du cabinet : chaque étape se dévoile quand elle arrive à l'écran
+  const cab=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('is-in');cab.unobserve(e.target)}}),{rootMargin:'0px 0px -15% 0px'});
+  d.querySelectorAll('[data-cab]').forEach(o=>{o.classList.add('anime');[...o.children].forEach(li=>cab.observe(li))});
 }
 
 /* 3. Lumière qui suit le curseur (pointeur fin uniquement) */

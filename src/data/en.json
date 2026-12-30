@@ -89,6 +89,32 @@
    "imgAlt2": "The towel embroidered with the My Bubble logo, folded on the treatment table",
    "imgAlt3": "The treatment table set in front of the window, with a folded towel and candles on the sill"
   },
+  "cabinet": {
+   "eyebrow": "Tour",
+   "title": "Step inside the salon",
+   "steps": [
+    {
+     "t": "The house",
+     "p": "A quiet house in Dilbeek, Palokestraat 146. Parking is right in front.",
+     "alt": "Front of the My Bubble house in Dilbeek"
+    },
+    {
+     "t": "The entrance",
+     "p": "Follow the My Bubble sign. We welcome you straight away.",
+     "alt": "My Bubble « Entrance » sign"
+    },
+    {
+     "t": "The treatment room",
+     "p": "A bright room, tidied and disinfected after every client.",
+     "alt": "Treatment room with its devices and table"
+    },
+    {
+     "t": "The treatment table",
+     "p": "Fresh towels, soft light. All that is left is to relax.",
+     "alt": "Treatment table set with folded towels"
+    }
+   ]
+  },
   "soins": {
    "title": "Treatments",
    "intro": "Our personalised treatments aim to restore your skin's radiance: Hydra Signature, Micro-Pen and peels.",
